@@ -21,7 +21,7 @@ function tileOf(d) {
   return Array.isArray(t) ? t : [t, t];
 }
 
-function proceduralTexture(kind, color = '#cccccc') {
+export function proceduralTexture(kind, color = '#cccccc') {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
   const g = c.getContext('2d');
@@ -77,6 +77,37 @@ function proceduralTexture(kind, color = '#cccccc') {
     for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) {
       g.fillStyle = shade(0.92 + Math.random() * 0.12);
       g.fillRect(x * 128 + 3, y * 128 + 3, 122, 122);
+    }
+  } else if (kind === 'basalt') {
+    // 제주 현무암 판석 (600x300 줄눈 쌓기 기준, tile 1.2m) + 기공
+    const cols = 2, rows = 4, w = 512 / cols, h = 512 / rows;
+    g.fillStyle = shade(0.55); g.fillRect(0, 0, 512, 512);
+    for (let r = 0; r < rows; r++) for (let c = -1; c < cols + 1; c++) {
+      const off = r % 2 ? w / 2 : 0;
+      g.fillStyle = shade(0.85 + Math.random() * 0.3);
+      g.fillRect(c * w + off + 3, r * h + 3, w - 6, h - 6);
+    }
+    for (let i = 0; i < 2600; i++) {
+      const x = Math.random() * 512, y = Math.random() * 512, rr = Math.random() * 2.6 + 0.6;
+      g.fillStyle = shade(0.35 + Math.random() * 0.25);
+      g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
+    }
+    noise(0.25, 14000);
+  } else if (kind === 'seam') {
+    // 금속 거멀접기(스탠딩심) 판넬, 8줄 / tile
+    for (let i = 0; i < 8; i++) {
+      const x0 = i * 64;
+      const gr = g.createLinearGradient(x0, 0, x0 + 64, 0);
+      gr.addColorStop(0, shade(1.12)); gr.addColorStop(0.5, shade(0.98)); gr.addColorStop(1, shade(0.86));
+      g.fillStyle = gr; g.fillRect(x0, 0, 64, 512);
+      g.fillStyle = shade(0.6); g.fillRect(x0 + 61, 0, 3, 512);
+      g.fillStyle = shade(1.25); g.fillRect(x0, 0, 2, 512);
+    }
+    noise(0.04, 6000);
+  } else if (kind === 'louver') {
+    for (let i = 0; i < 16; i++) {
+      g.fillStyle = shade(0.9 + Math.random() * 0.2); g.fillRect(i * 32 + 2, 0, 22, 512);
+      g.fillStyle = shade(0.35); g.fillRect(i * 32 + 24, 0, 8, 512);
     }
   } else if (kind === 'stone') {
     for (let i = 0; i < 60; i++) {
@@ -265,7 +296,11 @@ function buildRoof(roof, outline, top, mats, defaults) {
   const t = defaults.wallThickness;
 
   if (type === 'flat') {
-    g.add(extrudePlan(out, top, th, rmat));
+    // 슬래브 옆면은 외벽 마감, 윗면만 지붕 마감
+    g.add(extrudePlan(out, top, th, wmat));
+    const cap = extrudePlan(out, top + th, 0.012, rmat);
+    cap.castShadow = false;
+    g.add(cap);
     const ph = roof.parapet ?? 0.6;
     if (ph > 0) {
       for (let i = 0; i < out.length; i++) {

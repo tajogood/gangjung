@@ -182,12 +182,16 @@ trees = []
 for i, (dx, dy) in enumerate(tree_disp):
     x, y = site(650 + dx * 0.535, 180 + dy * 0.535); trees.append([x, y, [4.5, 6, 5, 7, 5.5][i % 5]])
 
+for _b in [A, B, C, Wn]:
+    for _f in _b["floors"]:
+        _f["slabMaterial"] = "wall"   # 슬래브 옆면도 외단열 마감으로 연속
 spec = {
   "name": "강정동 2877-1 근생 및 단독주택",
   "subtitle": "A동 사무소 · B동 사무소+다가구 · C동 다가구+사무소",
   "location": {"address": "제주 서귀포시 강정동 2877-1", "lat": 33.2370, "lng": 126.4800, "utcOffset": 9, "northAngle": 90,
                "note": "지도 핀·강정항(33°14′N 126°29′E) 기준 근사값. 배치도 방위표 기준 도면 오른쪽이 북쪽"},
   "defaults": {"wallThickness": 0.3},
+  "finishes": {"wall": "stucco-white", "frame": "darkgrey", "glass": "clear", "deck": "wood"},
   "materials": {
     "wall":  {"color": "#efede6", "roughness": 0.92, "pattern": "plaster", "tile": 2},
     "slab":  {"color": "#cfcac0", "roughness": 0.9},

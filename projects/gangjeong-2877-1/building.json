@@ -12,6 +12,12 @@
  "defaults": {
   "wallThickness": 0.3
  },
+ "finishes": {
+  "wall": "stucco-white",
+  "frame": "darkgrey",
+  "glass": "clear",
+  "deck": "wood"
+ },
  "materials": {
   "wall": {
    "color": "#efede6",
@@ -473,7 +479,8 @@
        "width": 0.6,
        "material": "deck"
       }
-     ]
+     ],
+     "slabMaterial": "wall"
     }
    ],
    "roof": {
@@ -760,7 +767,8 @@
        "height": 0.2,
        "material": "slab"
       }
-     ]
+     ],
+     "slabMaterial": "wall"
     },
     {
      "name": "2층",
@@ -1226,7 +1234,8 @@
        "height": 0.15,
        "material": "wall"
       }
-     ]
+     ],
+     "slabMaterial": "wall"
     }
    ],
    "rotation": 21,
@@ -1529,7 +1538,8 @@
        "z": 1.65,
        "material": "slab"
       }
-     ]
+     ],
+     "slabMaterial": "wall"
     },
     {
      "name": "2층",
@@ -1904,7 +1914,8 @@
        "z": 0.45,
        "height": 1.05
       }
-     ]
+     ],
+     "slabMaterial": "wall"
     }
    ],
    "roof": {
@@ -2102,7 +2113,8 @@
        "height": 0.15,
        "material": "slab"
       }
-     ]
+     ],
+     "slabMaterial": "wall"
     }
    ],
    "roof": {

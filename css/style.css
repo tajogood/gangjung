@@ -56,3 +56,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   .panel { top: auto; left: 12px; width: auto; height: 45vh; }
   body:not(.panelHidden) .bar p { display: none; }
 }
+
+select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); max-width: 170px; }
+#fSlots .row { gap: 8px; }
+#fSlots .row span { white-space: nowrap; }

@@ -4,6 +4,7 @@ import { Sky } from 'three/addons/Sky.js';
 import { GLTFExporter } from 'three/addons/GLTFExporter.js';
 import { buildBuilding } from './building.js';
 import { buildLandscape } from './landscape.js';
+import { FINISHES, createFinishManager } from './finishes.js';
 import { sunPosition, sunDirection } from './sun.js';
 
 const $ = (s) => document.querySelector(s);
@@ -51,7 +52,7 @@ skyScene.add(skyForEnv);
 let envRT = null;
 
 // ---------- 상태 ----------
-let spec, model, land = null, marker = null, bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
+let spec, model, land = null, marker = null, finishes = null, bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
 
 function planToWorld(x, y, h) {
@@ -198,6 +199,40 @@ function buildUI() {
       updateSun();
     };
   });
+
+  // 마감재 선택
+  finishes = createFinishManager(model);
+  const tSel = $('#fTarget');
+  tSel.innerHTML = '<option value="all">전체 동</option>' + model.buildings.map((b, i) => `<option value="${i}">${b.name}</option>`).join('');
+  const slotSel = {};
+  for (const [slot, def] of Object.entries(FINISHES)) {
+    const row = document.createElement('label');
+    row.className = 'row';
+    row.innerHTML = `<span>${def.label}</span><select data-slot="${slot}">${def.options.map((o) => `<option value="${o.id}">${o.name}</option>`).join('')}</select>`;
+    const sel = row.querySelector('select');
+    sel.onchange = () => { finishes.set(tSel.value, slot, sel.value); saveHash(); };
+    slotSel[slot] = sel;
+    $('#fSlots').append(row);
+  }
+  const refresh = () => { for (const s of Object.keys(slotSel)) slotSel[s].value = finishes.current(tSel.value, s); };
+  tSel.onchange = refresh;
+  const saveHash = () => {
+    const h = Object.entries(finishes.state).map(([k, v]) => `${k}=${v}`).join(';');
+    history.replaceState(null, '', h ? `#f=${h}` : location.pathname + location.search);
+  };
+  // 초기값: spec.finishes → URL 해시 순서로 적용
+  const init = Object.entries(spec.finishes || {}).map(([slot, id]) => [`all:${slot}`, id]);
+  const m = location.hash.match(/f=([^&]+)/);
+  if (m) decodeURIComponent(m[1]).split(';').forEach((kv) => { const [k, v] = kv.split('='); if (k && v) init.push([k, v]); });
+  init.sort((a, b) => (a[0].startsWith('all') ? -1 : 0) - (b[0].startsWith('all') ? -1 : 0));
+  for (const [k, v] of init) { const [t, slot] = k.split(':'); if (FINISHES[slot]) finishes.set(t, slot, v); }
+  refresh();
+  $('#fReset').onclick = () => {
+    for (const slot of Object.keys(FINISHES)) finishes.set('all', slot, FINISHES[slot].options[0].id);
+    for (const k of Object.keys(finishes.state)) delete finishes.state[k];
+    refresh(); saveHash();
+  };
+  window.__setFinish = (t, slot, id) => { finishes.set(t, slot, id); refresh(); };
 
   $('#shot').onclick = screenshot;
   $('#glb').onclick = exportGLB;
