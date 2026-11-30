@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 뷰어</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body class="viewer">
+<canvas id="c"></canvas>
+<div id="loading">모델 불러오는 중…</div>
+
+<header class="bar">
+  <a href="./" class="back" title="목록">←</a>
+  <div>
+    <h1 id="title"></h1>
+    <p id="addr"></p>
+  </div>
+  <a id="map" target="_blank" rel="noopener">지도</a>
+  <button id="togglePanel" title="패널 숨기기">☰</button>
+</header>
+
+<aside class="panel">
+  <section>
+    <h2>시점</h2>
+    <div id="views" class="btns"></div>
+    <button id="copyView" class="ghost">현재 시점 복사</button>
+  </section>
+  <section>
+    <h2>일조</h2>
+    <label class="row">날짜 <input type="date" id="date"></label>
+    <div class="btns small">
+      <button data-preset="03-20">춘분</button><button data-preset="06-21">하지</button>
+      <button data-preset="09-23">추분</button><button data-preset="12-21">동지</button>
+    </div>
+    <label class="row">시간 <b id="timeLabel"></b></label>
+    <input type="range" id="time" min="300" max="1230" step="5">
+    <p id="sunInfo" class="muted"></p>
+  </section>
+  <section>
+    <h2>동 · 층</h2>
+    <div id="layers"></div>
+  </section>
+  <section id="refsBox">
+    <h2>도면 · 사진 비교</h2>
+    <div id="refs" class="thumbs"></div>
+  </section>
+  <section>
+    <h2>내보내기</h2>
+    <div class="btns">
+      <button id="shot">이미지 저장 (PNG)</button>
+      <button id="glb">3D 모델 (GLB)</button>
+    </div>
+  </section>
+</aside>
+
+<div id="overlay" hidden>
+  <img id="overlayImg" alt="">
+  <div class="overlayBar">
+    <span id="overlayTitle"></span>
+    <label>투명도 <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.5"></label>
+    <button id="closeOverlay">닫기</button>
+  </div>
+</div>
+<div id="toast" hidden></div>
+<script type="module" src="js/viewer.js"></script>
+</body>
+</html>

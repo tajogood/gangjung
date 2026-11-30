@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>건축 3D 아카이브</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="home">
+  <h1>건축 3D 아카이브</h1>
+  <p>도면과 대지 정보로 재현한 건물들입니다. 카드를 누르면 3D로 돌려볼 수 있어요.</p>
+  <div id="list" class="grid"></div>
+</main>
+<script type="module">
+  const list = await (await fetch('projects/index.json')).json();
+  const el = document.getElementById('list');
+  for (const p of list) {
+    const a = document.createElement('a');
+    a.className = 'card';
+    a.href = `viewer.html?p=${encodeURIComponent(p.id)}`;
+    const thumb = p.thumb ? `projects/${p.id}/${p.thumb}` : '';
+    a.innerHTML = `<div class="thumb" style="${thumb ? `background-image:url('${thumb}')` : ''}"></div>
+      <div class="meta"><h2></h2><p></p></div>`;
+    a.querySelector('h2').textContent = p.name;
+    a.querySelector('p').textContent = p.subtitle || '';
+    el.append(a);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,2305 @@
+{
+ "name": "강정동 2877-1 근생 및 단독주택",
+ "subtitle": "A동 사무소 · B동 사무소+다가구 · C동 다가구+사무소",
+ "location": {
+  "address": "제주 서귀포시 강정동 2877-1",
+  "lat": 33.2445,
+  "lng": 126.478,
+  "utcOffset": 9,
+  "northAngle": 90,
+  "note": "좌표는 강정동 일대 근사값. 배치도 방위표 기준 도면 오른쪽이 북쪽"
+ },
+ "defaults": {
+  "wallThickness": 0.3
+ },
+ "materials": {
+  "wall": {
+   "color": "#efede6",
+   "roughness": 0.92,
+   "pattern": "plaster",
+   "tile": 2
+  },
+  "slab": {
+   "color": "#cfcac0",
+   "roughness": 0.9
+  },
+  "roof": {
+   "color": "#9a9d98",
+   "roughness": 0.8
+  },
+  "frame": {
+   "color": "#33363a",
+   "roughness": 0.35,
+   "metalness": 0.5
+  },
+  "glass": {
+   "glass": true,
+   "color": "#8fa9b8",
+   "opacity": 0.38
+  },
+  "door": {
+   "color": "#3b3e42",
+   "roughness": 0.5
+  },
+  "deck": {
+   "color": "#a07a55",
+   "pattern": "wood",
+   "tile": 1.2,
+   "roughness": 0.8
+  },
+  "ground": {
+   "color": "#6f7d50",
+   "roughness": 1
+  },
+  "lot": {
+   "color": "#86945c",
+   "roughness": 1
+  },
+  "paving": {
+   "color": "#b9b6ae",
+   "pattern": "concrete",
+   "tile": 3
+  },
+  "tree": {
+   "color": "#3f5a2e",
+   "roughness": 1
+  }
+ },
+ "site": {
+  "outline": [
+   [
+    -30.24,
+    4.03
+   ],
+   [
+    -5.89,
+    2.98
+   ],
+   [
+    17.18,
+    12.34
+   ],
+   [
+    19.92,
+    24.03
+   ],
+   [
+    24.52,
+    18.71
+   ],
+   [
+    30.56,
+    27.26
+   ],
+   [
+    47.58,
+    23.15
+   ],
+   [
+    41.77,
+    13.47
+   ],
+   [
+    32.34,
+    -1.13
+   ],
+   [
+    13.79,
+    -7.58
+   ],
+   [
+    5.81,
+    -15.89
+   ],
+   [
+    -22.5,
+    -26.45
+   ],
+   [
+    -33.95,
+    -25.4
+   ],
+   [
+    -32.5,
+    -4.27
+   ]
+  ],
+  "areas": [
+   {
+    "outline": [
+     [
+      -33.06,
+      -15.4
+     ],
+     [
+      -17.1,
+      -16.94
+     ],
+     [
+      -17.66,
+      -23.55
+     ],
+     [
+      -22.58,
+      -23.47
+     ],
+     [
+      -22.82,
+      -25.56
+     ],
+     [
+      -33.79,
+      -24.6
+     ]
+    ],
+    "material": "paving",
+    "height": 0.04
+   }
+  ],
+  "trees": [
+   [
+    21.96,
+    -0.36,
+    5
+   ],
+   [
+    39.0,
+    8.27,
+    4.5
+   ],
+   [
+    -11.27,
+    -17.19,
+    6
+   ],
+   [
+    1.25,
+    -18.48,
+    5
+   ],
+   [
+    9.01,
+    -13.31,
+    5.5
+   ],
+   [
+    -6.09,
+    -3.38,
+    6
+   ],
+   [
+    -19.03,
+    -13.31,
+    5.5
+   ]
+  ]
+ },
+ "buildings": [
+  {
+   "name": "A동",
+   "floors": [
+    {
+     "name": "1층",
+     "elevation": 0,
+     "slab": 0.3,
+     "height": 4.5,
+     "outline": [
+      [
+       -0.15,
+       -0.15
+      ],
+      [
+       11.950000000000001,
+       -0.15
+      ],
+      [
+       11.950000000000001,
+       4.8500000000000005
+      ],
+      [
+       -0.15,
+       4.8500000000000005
+      ]
+     ],
+     "walls": [
+      {
+       "from": [
+        3.6,
+        0
+       ],
+       "to": [
+        11.8,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 2.85,
+         "width": 2.3,
+         "sill": 1.05,
+         "height": 1.5,
+         "mullions": 1
+        }
+       ]
+      },
+      {
+       "from": [
+        11.8,
+        0
+       ],
+       "to": [
+        11.8,
+        4.7
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 0.12,
+         "width": 4.45,
+         "sill": 0.02,
+         "height": 2.75,
+         "mullions": 2,
+         "transom": 0.8
+        }
+       ]
+      },
+      {
+       "from": [
+        11.8,
+        4.7
+       ],
+       "to": [
+        3.6,
+        4.7
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 6.2,
+         "width": 0.6,
+         "sill": 1.1,
+         "height": 1.5
+        }
+       ]
+      },
+      {
+       "from": [
+        3.6,
+        4.7
+       ],
+       "to": [
+        3.6,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 3.55,
+         "width": 0.95,
+         "height": 2.1,
+         "glass": true
+        }
+       ]
+      },
+      {
+       "from": [
+        6.3,
+        1.3
+       ],
+       "to": [
+        6.3,
+        4.7
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        3.6,
+        3.2
+       ],
+       "to": [
+        4.6,
+        3.2
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        5.6,
+        3.2
+       ],
+       "to": [
+        6.3,
+        3.2
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        3.6,
+        1.3
+       ],
+       "to": [
+        4.4,
+        1.3
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        5.6,
+        1.3
+       ],
+       "to": [
+        6.3,
+        1.3
+       ],
+       "thickness": 0.15
+      }
+     ],
+     "extras": [
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         0,
+         0
+        ],
+        [
+         3.6,
+         0
+        ],
+        [
+         3.6,
+         4.7
+        ],
+        [
+         0,
+         4.7
+        ]
+       ],
+       "z": 0,
+       "height": 0.02,
+       "material": "deck"
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         3.6,
+         1.3
+        ],
+        [
+         6.3,
+         1.3
+        ],
+        [
+         6.3,
+         4.7
+        ],
+        [
+         3.6,
+         4.7
+        ]
+       ],
+       "z": 3.0,
+       "height": 0.15,
+       "material": "slab"
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         -0.15,
+         -0.15
+        ],
+        [
+         3.6,
+         -0.15
+        ],
+        [
+         3.6,
+         4.8500000000000005
+        ],
+        [
+         -0.15,
+         4.8500000000000005
+        ]
+       ],
+       "z": 3.05,
+       "height": 0.4,
+       "material": "wall"
+      },
+      {
+       "type": "box",
+       "at": [
+        0.0,
+        0.0
+       ],
+       "z": 0,
+       "size": [
+        0.3,
+        0.3,
+        3.05
+       ],
+       "material": "wall"
+      },
+      {
+       "type": "box",
+       "at": [
+        0.0,
+        4.7
+       ],
+       "z": 0,
+       "size": [
+        0.3,
+        0.3,
+        3.05
+       ],
+       "material": "wall"
+      },
+      {
+       "type": "stairs",
+       "at": [
+        6.6,
+        4.3
+       ],
+       "dir": 0,
+       "steps": 2,
+       "width": 0.6,
+       "material": "deck"
+      }
+     ]
+    }
+   ],
+   "roof": {
+    "type": "flat",
+    "outline": [
+     [
+      3.45,
+      -0.15
+     ],
+     [
+      11.950000000000001,
+      -0.15
+     ],
+     [
+      11.950000000000001,
+      4.8500000000000005
+     ],
+     [
+      3.45,
+      4.8500000000000005
+     ]
+    ],
+    "thickness": 0.3,
+    "parapet": 0
+   },
+   "position": [
+    -27.92,
+    -2.11
+   ],
+   "rotation": 0
+  },
+  {
+   "name": "B동",
+   "floors": [
+    {
+     "name": "1층",
+     "elevation": 0,
+     "slab": 0.3,
+     "height": 3.3,
+     "outline": [
+      [
+       -0.15,
+       -0.15
+      ],
+      [
+       18.15,
+       -0.15
+      ],
+      [
+       18.15,
+       7.050000000000001
+      ],
+      [
+       -0.15,
+       7.050000000000001
+      ]
+     ],
+     "walls": [
+      {
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        9.6,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 3.7,
+         "width": 2.8,
+         "sill": 0.02,
+         "height": 2.75,
+         "mullions": 1,
+         "transom": 0.69
+        }
+       ]
+      },
+      {
+       "from": [
+        12.3,
+        0
+       ],
+       "to": [
+        18,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 0.85,
+         "width": 4.0,
+         "sill": 0.02,
+         "height": 2.75,
+         "mullions": 2,
+         "transom": 0.69
+        }
+       ]
+      },
+      {
+       "from": [
+        18,
+        0
+       ],
+       "to": [
+        18,
+        6.9
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 5.0,
+         "width": 1.15,
+         "sill": 0.02,
+         "height": 2.8,
+         "transom": 0.65
+        }
+       ]
+      },
+      {
+       "from": [
+        18,
+        6.9
+       ],
+       "to": [
+        12.3,
+        6.9
+       ],
+       "thickness": 0.3
+      },
+      {
+       "from": [
+        9.6,
+        6.9
+       ],
+       "to": [
+        0,
+        6.9
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 0.95,
+         "width": 0.8,
+         "height": 2.0
+        }
+       ]
+      },
+      {
+       "from": [
+        0,
+        6.9
+       ],
+       "to": [
+        0,
+        0
+       ],
+       "thickness": 0.3
+      },
+      {
+       "from": [
+        9.6,
+        0
+       ],
+       "to": [
+        9.6,
+        6.9
+       ],
+       "thickness": 0.2,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 2.4,
+         "width": 0.9,
+         "height": 2.1
+        }
+       ]
+      },
+      {
+       "from": [
+        12.3,
+        0
+       ],
+       "to": [
+        12.3,
+        6.9
+       ],
+       "thickness": 0.2,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 2.4,
+         "width": 0.9,
+         "height": 2.1
+        }
+       ]
+      },
+      {
+       "from": [
+        7.8,
+        3.5
+       ],
+       "to": [
+        7.8,
+        6.9
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        7.8,
+        3.5
+       ],
+       "to": [
+        9.6,
+        3.5
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        7.8,
+        5.4
+       ],
+       "to": [
+        9.6,
+        5.4
+       ],
+       "thickness": 0.15
+      }
+     ],
+     "extras": [
+      {
+       "type": "stairs",
+       "at": [
+        10.0,
+        3.3
+       ],
+       "dir": 90,
+       "steps": 9,
+       "riser": 0.183,
+       "width": 1.1,
+       "material": "slab"
+      },
+      {
+       "type": "stairs",
+       "at": [
+        11.9,
+        6.0
+       ],
+       "dir": 270,
+       "steps": 9,
+       "riser": 0.183,
+       "width": 1.1,
+       "z": 1.65,
+       "material": "slab"
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         9.6,
+         6.0
+        ],
+        [
+         12.3,
+         6.0
+        ],
+        [
+         12.3,
+         6.8
+        ],
+        [
+         9.6,
+         6.8
+        ]
+       ],
+       "z": 1.55,
+       "height": 0.2,
+       "material": "slab"
+      }
+     ]
+    },
+    {
+     "name": "2층",
+     "elevation": 3.3,
+     "slab": 0.3,
+     "height": 3.6,
+     "outline": [
+      [
+       -0.15,
+       -0.15
+      ],
+      [
+       18.15,
+       -0.15
+      ],
+      [
+       18.15,
+       7.050000000000001
+      ],
+      [
+       -0.15,
+       7.050000000000001
+      ]
+     ],
+     "walls": [
+      {
+       "from": [
+        0,
+        3.0
+       ],
+       "to": [
+        6.6,
+        3.0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 0.8,
+         "width": 2.45,
+         "height": 2.25,
+         "glass": true,
+         "mullions": 1
+        }
+       ]
+      },
+      {
+       "from": [
+        6.6,
+        3.0
+       ],
+       "to": [
+        6.6,
+        1.2
+       ],
+       "thickness": 0.3
+      },
+      {
+       "from": [
+        6.6,
+        1.2
+       ],
+       "to": [
+        9.6,
+        1.2
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 0.25,
+         "width": 0.5,
+         "sill": 1.0,
+         "height": 1.2
+        }
+       ]
+      },
+      {
+       "from": [
+        9.6,
+        6.9
+       ],
+       "to": [
+        0,
+        6.9
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 1.6,
+         "width": 1.15,
+         "sill": 0.97,
+         "height": 1.4
+        }
+       ]
+      },
+      {
+       "from": [
+        0,
+        6.9
+       ],
+       "to": [
+        0,
+        3.0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 1.0,
+         "width": 0.95,
+         "sill": 0.97,
+         "height": 1.4
+        }
+       ]
+      },
+      {
+       "from": [
+        9.6,
+        1.2
+       ],
+       "to": [
+        9.6,
+        6.9
+       ],
+       "thickness": 0.2,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 0.4,
+         "width": 0.9,
+         "height": 2.1
+        }
+       ]
+      },
+      {
+       "from": [
+        6.1,
+        3.0
+       ],
+       "to": [
+        6.1,
+        6.9
+       ],
+       "thickness": 0.15,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 1.2,
+         "width": 0.8,
+         "height": 2.1
+        }
+       ]
+      },
+      {
+       "from": [
+        6.1,
+        4.3
+       ],
+       "to": [
+        8.2,
+        4.3
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        8.2,
+        1.2
+       ],
+       "to": [
+        8.2,
+        3.0
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        12.3,
+        1.2
+       ],
+       "to": [
+        18,
+        1.2
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 2.3,
+         "width": 2.55,
+         "height": 2.25,
+         "glass": true,
+         "mullions": 1
+        }
+       ]
+      },
+      {
+       "from": [
+        18,
+        1.2
+       ],
+       "to": [
+        18,
+        6.9
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 2.2,
+         "width": 2.8,
+         "sill": 1.0,
+         "height": 1.37,
+         "mullions": 1
+        }
+       ]
+      },
+      {
+       "from": [
+        18,
+        6.9
+       ],
+       "to": [
+        12.3,
+        6.9
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 3.7,
+         "width": 0.6,
+         "sill": 0.97,
+         "height": 1.4
+        }
+       ]
+      },
+      {
+       "from": [
+        12.3,
+        6.9
+       ],
+       "to": [
+        12.3,
+        1.2
+       ],
+       "thickness": 0.2,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 3.5,
+         "width": 0.9,
+         "height": 2.1
+        }
+       ]
+      },
+      {
+       "from": [
+        12.3,
+        5.2
+       ],
+       "to": [
+        14.6,
+        5.2
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        14.6,
+        5.2
+       ],
+       "to": [
+        14.6,
+        6.9
+       ],
+       "thickness": 0.15
+      }
+     ],
+     "extras": [
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         0,
+         0
+        ],
+        [
+         6.6,
+         0
+        ],
+        [
+         6.6,
+         3.0
+        ],
+        [
+         0,
+         3.0
+        ]
+       ],
+       "z": 0.3,
+       "height": 0.02,
+       "material": "deck"
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         6.6,
+         0
+        ],
+        [
+         18,
+         0
+        ],
+        [
+         18,
+         1.2
+        ],
+        [
+         6.6,
+         1.2
+        ]
+       ],
+       "z": 0.3,
+       "height": 0.02,
+       "material": "deck"
+      },
+      {
+       "type": "railing",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        18,
+        0
+       ],
+       "z": 0.3,
+       "height": 1.1
+      },
+      {
+       "type": "railing",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        0,
+        3.0
+       ],
+       "z": 0.3,
+       "height": 1.1
+      },
+      {
+       "type": "railing",
+       "from": [
+        18,
+        0
+       ],
+       "to": [
+        18,
+        1.2
+       ],
+       "z": 0.3,
+       "height": 1.1
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         -0.15,
+         2.85
+        ],
+        [
+         9.6,
+         2.85
+        ],
+        [
+         9.6,
+         7.050000000000001
+        ],
+        [
+         -0.15,
+         7.050000000000001
+        ]
+       ],
+       "z": 3.6,
+       "height": 0.3,
+       "material": "wall"
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         6.449999999999999,
+         1.05
+        ],
+        [
+         9.6,
+         1.05
+        ],
+        [
+         9.6,
+         3.0
+        ],
+        [
+         6.449999999999999,
+         3.0
+        ]
+       ],
+       "z": 3.6,
+       "height": 0.3,
+       "material": "wall"
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         12.3,
+         1.05
+        ],
+        [
+         18.15,
+         1.05
+        ],
+        [
+         18.15,
+         7.050000000000001
+        ],
+        [
+         12.3,
+         7.050000000000001
+        ]
+       ],
+       "z": 3.6,
+       "height": 0.3,
+       "material": "wall"
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         9.6,
+         1.2
+        ],
+        [
+         12.3,
+         1.2
+        ],
+        [
+         12.3,
+         6.9
+        ],
+        [
+         9.6,
+         6.9
+        ]
+       ],
+       "z": 3.3,
+       "height": 0.15,
+       "material": "wall"
+      }
+     ]
+    }
+   ],
+   "rotation": 21,
+   "position": [
+    2.039,
+    -2.546
+   ]
+  },
+  {
+   "name": "C동",
+   "floors": [
+    {
+     "name": "1층",
+     "elevation": 0,
+     "slab": 0.3,
+     "height": 3.3,
+     "outline": [
+      [
+       -0.15,
+       -0.15
+      ],
+      [
+       11.15,
+       -0.15
+      ],
+      [
+       11.15,
+       7.65
+      ],
+      [
+       -0.15,
+       7.65
+      ]
+     ],
+     "walls": [
+      {
+       "from": [
+        3.1,
+        0
+       ],
+       "to": [
+        3.1,
+        7.5
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 0.2,
+         "width": 3.4,
+         "sill": 0.02,
+         "height": 2.7,
+         "mullions": 3
+        },
+        {
+         "type": "window",
+         "offset": 3.95,
+         "width": 3.4,
+         "sill": 0.02,
+         "height": 2.7,
+         "mullions": 3
+        }
+       ]
+      },
+      {
+       "from": [
+        3.1,
+        7.5
+       ],
+       "to": [
+        11,
+        7.5
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 4.4,
+         "width": 0.6,
+         "sill": 1.05,
+         "height": 1.5
+        },
+        {
+         "type": "window",
+         "offset": 6.8,
+         "width": 0.6,
+         "sill": 1.05,
+         "height": 1.5
+        }
+       ]
+      },
+      {
+       "from": [
+        11,
+        7.5
+       ],
+       "to": [
+        11,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 0.5,
+         "width": 0.8,
+         "height": 2.1
+        },
+        {
+         "type": "window",
+         "offset": 3.6,
+         "width": 1.8,
+         "sill": 1.9,
+         "height": 1.1
+        }
+       ]
+      },
+      {
+       "from": [
+        11,
+        0
+       ],
+       "to": [
+        3.1,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 0.15,
+         "width": 1.0,
+         "height": 2.3,
+         "glass": true
+        },
+        {
+         "type": "window",
+         "offset": 3.8,
+         "width": 2.4,
+         "sill": 1.05,
+         "height": 1.5,
+         "mullions": 1
+        }
+       ]
+      },
+      {
+       "from": [
+        8.3,
+        6.0
+       ],
+       "to": [
+        8.3,
+        7.5
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        8.3,
+        3.9
+       ],
+       "to": [
+        8.3,
+        4.4
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        8.3,
+        6.0
+       ],
+       "to": [
+        9.5,
+        6.0
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        10.3,
+        6.0
+       ],
+       "to": [
+        11,
+        6.0
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        8.3,
+        3.9
+       ],
+       "to": [
+        11,
+        3.9
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        8.3,
+        1.9
+       ],
+       "to": [
+        11,
+        1.9
+       ],
+       "thickness": 0.2
+      }
+     ],
+     "extras": [
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         0,
+         7.5
+        ],
+        [
+         0,
+         3.03
+        ],
+        [
+         -3.09,
+         -0.48
+        ],
+        [
+         0.44,
+         -3.54
+        ],
+        [
+         3.56,
+         0
+        ],
+        [
+         3.1,
+         0
+        ],
+        [
+         3.1,
+         7.5
+        ]
+       ],
+       "z": 0,
+       "height": 0.3,
+       "material": "deck"
+      },
+      {
+       "type": "box",
+       "at": [
+        0.0,
+        7.5
+       ],
+       "z": 0.3,
+       "size": [
+        0.3,
+        0.3,
+        3.0
+       ],
+       "material": "wall"
+      },
+      {
+       "type": "box",
+       "at": [
+        0.0,
+        3.2
+       ],
+       "z": 0.3,
+       "size": [
+        0.3,
+        0.3,
+        3.0
+       ],
+       "material": "wall"
+      },
+      {
+       "type": "stairs",
+       "at": [
+        8.45,
+        2.4
+       ],
+       "dir": 0,
+       "steps": 9,
+       "riser": 0.183,
+       "width": 0.9,
+       "material": "slab"
+      },
+      {
+       "type": "stairs",
+       "at": [
+        10.9,
+        3.4
+       ],
+       "dir": 180,
+       "steps": 9,
+       "riser": 0.183,
+       "width": 0.9,
+       "z": 1.65,
+       "material": "slab"
+      }
+     ]
+    },
+    {
+     "name": "2층",
+     "elevation": 3.3,
+     "slab": 0.3,
+     "height": 3.3,
+     "outline": [
+      [
+       -0.15,
+       -0.15
+      ],
+      [
+       3.1,
+       -0.15
+      ],
+      [
+       3.1,
+       3.82
+      ],
+      [
+       7.3,
+       3.82
+      ],
+      [
+       7.3,
+       -0.15
+      ],
+      [
+       8.3,
+       -0.15
+      ],
+      [
+       8.3,
+       1.9
+      ],
+      [
+       11.15,
+       1.9
+      ],
+      [
+       11.15,
+       7.65
+      ],
+      [
+       -0.15,
+       7.65
+      ]
+     ],
+     "walls": [
+      {
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        0,
+        7.5
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 0.9,
+         "width": 2.1,
+         "sill": 1.3,
+         "height": 1.2,
+         "mullions": 1
+        },
+        {
+         "type": "window",
+         "offset": 3.7,
+         "width": 0.85,
+         "sill": 1.3,
+         "height": 1.2
+        },
+        {
+         "type": "window",
+         "offset": 5.4,
+         "width": 0.85,
+         "sill": 1.3,
+         "height": 1.2
+        }
+       ]
+      },
+      {
+       "from": [
+        0,
+        7.5
+       ],
+       "to": [
+        11,
+        7.5
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 3.8,
+         "width": 1.55,
+         "sill": 1.1,
+         "height": 1.4,
+         "mullions": 1
+        },
+        {
+         "type": "window",
+         "offset": 7.45,
+         "width": 0.6,
+         "sill": 1.1,
+         "height": 1.4
+        }
+       ]
+      },
+      {
+       "from": [
+        11,
+        7.5
+       ],
+       "to": [
+        11,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 1.0,
+         "width": 0.6,
+         "sill": 1.1,
+         "height": 1.4
+        },
+        {
+         "type": "window",
+         "offset": 3.6,
+         "width": 1.8,
+         "sill": 0.0,
+         "height": 2.6
+        }
+       ]
+      },
+      {
+       "from": [
+        11,
+        0
+       ],
+       "to": [
+        0,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 0.1,
+         "width": 1.0,
+         "sill": 0.0,
+         "height": 2.6
+        },
+        {
+         "type": "window",
+         "offset": 3.6,
+         "width": 2.4,
+         "sill": 1.08,
+         "height": 1.45,
+         "mullions": 1
+        },
+        {
+         "type": "door",
+         "offset": 8.0,
+         "width": 0.9,
+         "height": 2.2,
+         "glass": true
+        }
+       ]
+      },
+      {
+       "from": [
+        3.1,
+        0
+       ],
+       "to": [
+        3.1,
+        3.82
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        3.1,
+        4.6
+       ],
+       "to": [
+        3.1,
+        7.5
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        3.1,
+        4.88
+       ],
+       "to": [
+        4.0,
+        4.88
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        5.4,
+        4.88
+       ],
+       "to": [
+        6.3,
+        4.88
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        6.3,
+        4.88
+       ],
+       "to": [
+        6.3,
+        7.5
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        8.3,
+        3.9
+       ],
+       "to": [
+        8.3,
+        7.5
+       ],
+       "thickness": 0.2,
+       "openings": [
+        {
+         "type": "door",
+         "offset": 0.2,
+         "width": 0.8,
+         "height": 2.1
+        }
+       ]
+      },
+      {
+       "from": [
+        8.3,
+        3.9
+       ],
+       "to": [
+        11,
+        3.9
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        8.3,
+        0
+       ],
+       "to": [
+        8.3,
+        1.9
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        0,
+        5.0
+       ],
+       "to": [
+        2.2,
+        5.0
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        0,
+        3.85
+       ],
+       "to": [
+        2.2,
+        3.85
+       ],
+       "thickness": 0.15
+      }
+     ],
+     "extras": [
+      {
+       "type": "railing",
+       "from": [
+        3.1,
+        3.82
+       ],
+       "to": [
+        7.3,
+        3.82
+       ],
+       "z": 0.3,
+       "height": 1.0
+      },
+      {
+       "type": "railing",
+       "from": [
+        7.3,
+        3.82
+       ],
+       "to": [
+        7.3,
+        0
+       ],
+       "z": 0.3,
+       "height": 1.0
+      },
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         0,
+         3.03
+        ],
+        [
+         -3.09,
+         -0.48
+        ],
+        [
+         0.44,
+         -3.54
+        ],
+        [
+         3.56,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "z": 0.05,
+       "height": 0.4,
+       "material": "wall"
+      },
+      {
+       "type": "railing",
+       "from": [
+        0,
+        3.03
+       ],
+       "to": [
+        -3.09,
+        -0.48
+       ],
+       "z": 0.45,
+       "height": 1.05
+      },
+      {
+       "type": "railing",
+       "from": [
+        0.44,
+        -3.54
+       ],
+       "to": [
+        3.56,
+        0
+       ],
+       "z": 0.45,
+       "height": 1.05
+      }
+     ]
+    }
+   ],
+   "roof": {
+    "type": "flat",
+    "outline": [
+     [
+      -0.15,
+      -0.15
+     ],
+     [
+      11.15,
+      -0.15
+     ],
+     [
+      11.15,
+      7.65
+     ],
+     [
+      -0.15,
+      7.65
+     ]
+    ],
+    "thickness": 0.3,
+    "parapet": 0
+   },
+   "rotation": -13.7,
+   "position": [
+    30.298,
+    18.219
+   ]
+  },
+  {
+   "name": "C동 별채(스튜디오)",
+   "floors": [
+    {
+     "name": "1층",
+     "elevation": 0,
+     "slab": 0.3,
+     "height": 4.5,
+     "outline": [
+      [
+       -0.15,
+       -0.15
+      ],
+      [
+       4.8500000000000005,
+       -0.15
+      ],
+      [
+       4.8500000000000005,
+       8.35
+      ],
+      [
+       -0.15,
+       8.35
+      ]
+     ],
+     "walls": [
+      {
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        4.7,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 0.12,
+         "width": 4.45,
+         "sill": 0.02,
+         "height": 2.75,
+         "mullions": 2,
+         "transom": 0.8
+        }
+       ]
+      },
+      {
+       "from": [
+        4.7,
+        0
+       ],
+       "to": [
+        4.7,
+        8.2
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 3.1,
+         "width": 2.3,
+         "sill": 1.05,
+         "height": 1.5,
+         "mullions": 1
+        },
+        {
+         "type": "door",
+         "offset": 7.15,
+         "width": 0.9,
+         "height": 2.1
+        }
+       ]
+      },
+      {
+       "from": [
+        4.7,
+        8.2
+       ],
+       "to": [
+        0,
+        8.2
+       ],
+       "thickness": 0.3
+      },
+      {
+       "from": [
+        0,
+        8.2
+       ],
+       "to": [
+        0,
+        0
+       ],
+       "thickness": 0.3,
+       "openings": [
+        {
+         "type": "window",
+         "offset": 0.75,
+         "width": 0.55,
+         "sill": 1.1,
+         "height": 1.5
+        }
+       ]
+      },
+      {
+       "from": [
+        0,
+        5.5
+       ],
+       "to": [
+        3.4,
+        5.5
+       ],
+       "thickness": 0.2
+      },
+      {
+       "from": [
+        1.5,
+        5.5
+       ],
+       "to": [
+        1.5,
+        6.1
+       ],
+       "thickness": 0.15
+      },
+      {
+       "from": [
+        1.5,
+        7.1
+       ],
+       "to": [
+        1.5,
+        8.2
+       ],
+       "thickness": 0.15
+      }
+     ],
+     "extras": [
+      {
+       "type": "extrude",
+       "outline": [
+        [
+         0,
+         5.5
+        ],
+        [
+         3.4,
+         5.5
+        ],
+        [
+         3.4,
+         8.2
+        ],
+        [
+         0,
+         8.2
+        ]
+       ],
+       "z": 2.85,
+       "height": 0.15,
+       "material": "slab"
+      }
+     ]
+    }
+   ],
+   "roof": {
+    "type": "flat",
+    "outline": [
+     [
+      -0.15,
+      -0.15
+     ],
+     [
+      4.8500000000000005,
+      -0.15
+     ],
+     [
+      4.8500000000000005,
+      8.35
+     ],
+     [
+      -0.15,
+      8.35
+     ]
+    ],
+    "thickness": 0.3,
+    "parapet": 0
+   },
+   "position": [
+    20.489,
+    13.745
+   ],
+   "rotation": -54.7
+  }
+ ],
+ "render": {
+  "minutes": 900
+ },
+ "references": [
+  {
+   "src": "drawings/00-site.jpg",
+   "title": "건물배치도 1/400"
+  },
+  {
+   "src": "drawings/01-summary.jpg",
+   "title": "설계개요"
+  },
+  {
+   "src": "drawings/A-1F.jpg",
+   "title": "A동 1층 평면도"
+  },
+  {
+   "src": "drawings/A-attic.jpg",
+   "title": "A동 다락 평면도"
+  },
+  {
+   "src": "drawings/A-elev1.jpg",
+   "title": "A동 입면도-1"
+  },
+  {
+   "src": "drawings/A-elev2.jpg",
+   "title": "A동 입면도-2"
+  },
+  {
+   "src": "drawings/A-section.jpg",
+   "title": "A동 단면도"
+  },
+  {
+   "src": "drawings/B-1F.jpg",
+   "title": "B동 1층 평면도"
+  },
+  {
+   "src": "drawings/B-2F.jpg",
+   "title": "B동 2층 평면도"
+  },
+  {
+   "src": "drawings/B-elev1.jpg",
+   "title": "B동 입면도-1"
+  },
+  {
+   "src": "drawings/B-elev2.jpg",
+   "title": "B동 입면도-2"
+  },
+  {
+   "src": "drawings/B-section.jpg",
+   "title": "B동 단면도"
+  },
+  {
+   "src": "drawings/B-area.jpg",
+   "title": "B동 면적산출표"
+  },
+  {
+   "src": "drawings/C-1F.jpg",
+   "title": "C동 1층 평면도"
+  },
+  {
+   "src": "drawings/C-2F.jpg",
+   "title": "C동 2층 평면도"
+  },
+  {
+   "src": "drawings/C-elev1.jpg",
+   "title": "C동 입면도-1"
+  },
+  {
+   "src": "drawings/C-elev2.jpg",
+   "title": "C동 입면도-2"
+  },
+  {
+   "src": "drawings/C-section.jpg",
+   "title": "C동 단면도"
+  },
+  {
+   "src": "drawings/C-area.jpg",
+   "title": "C동 면적산출표"
+  }
+ ],
+ "views": [
+  {
+   "name": "전경 조감",
+   "eye": [
+    21.75,
+    -53.89,
+    42
+   ],
+   "target": [
+    5.92,
+    9.66,
+    0
+   ],
+   "fov": 45
+  },
+  {
+   "name": "A동 정면",
+   "eye": [
+    -22.02,
+    -16.11,
+    1.6
+   ],
+   "target": [
+    -22.02,
+    0.24,
+    2.2
+   ],
+   "fov": 50
+  },
+  {
+   "name": "B동 정면",
+   "eye": [
+    17.25,
+    -17.06,
+    1.6
+   ],
+   "target": [
+    9.2,
+    3.9,
+    3.4
+   ],
+   "fov": 50
+  },
+  {
+   "name": "C동 정면",
+   "eye": [
+    30.9,
+    -2.51,
+    1.6
+   ],
+   "target": [
+    35.14,
+    19.1,
+    3.0
+   ],
+   "fov": 50
+  },
+  {
+   "name": "C동 데크·별채",
+   "eye": [
+    19.06,
+    31.25,
+    1.6
+   ],
+   "target": [
+    29.33,
+    18.46,
+    2.5
+   ],
+   "fov": 50
+  },
+  {
+   "name": "B동 2층 테라스",
+   "eye": [
+    4.16,
+    -1.09,
+    5.2
+   ],
+   "target": [
+    16.62,
+    4.12,
+    4.6
+   ],
+   "fov": 65
+  }
+ ]
+}
