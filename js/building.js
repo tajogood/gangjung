@@ -12,6 +12,10 @@ export const DEFAULT_MATERIALS = {
   ground: { color: '#7d8f62', roughness: 1 },
   lot:    { color: '#c9c3b5', roughness: 1 },
   tree:   { color: '#4f6b3a', roughness: 1 },
+  interior: { color: '#f1efea', roughness: 0.9 },
+  floor:  { color: '#c9a77c', pattern: 'wood', tile: 1.2, roughness: 0.55 },
+  ceiling: { color: '#f6f5f2', roughness: 0.95 },
+  deck:   { color: '#a07a55', pattern: 'wood', tile: 1.2, roughness: 0.8 },
   trunk:  { color: '#5a4332', roughness: 1 },
 };
 
@@ -109,6 +113,48 @@ export function proceduralTexture(kind, color = '#cccccc') {
       g.fillStyle = shade(0.9 + Math.random() * 0.2); g.fillRect(i * 32 + 2, 0, 22, 512);
       g.fillStyle = shade(0.35); g.fillRect(i * 32 + 24, 0, 8, 512);
     }
+  } else if (kind === 'herringbone') {
+    g.fillStyle = shade(0.6); g.fillRect(0, 0, 512, 512);
+    const bw = 32, bl = 128;
+    for (let y = -bl; y < 512 + bl; y += bw) for (let x = -bl; x < 512 + bl; x += bw * 2) {
+      const yy = y + (x / (bw * 2)) * bw;
+      g.save(); g.translate(x, yy);
+      g.fillStyle = shade(0.85 + Math.random() * 0.3); g.fillRect(1, 1, bl - 2, bw - 2);
+      g.fillStyle = shade(0.85 + Math.random() * 0.3); g.fillRect(bl - bw + 1, bw + 1, bw - 2, bl - 2);
+      g.restore();
+    }
+    noise(0.08, 8000);
+  } else if (kind === 'terrazzo') {
+    noise(0.04, 8000);
+    for (let i = 0; i < 1400; i++) {
+      const c = [0.55, 0.7, 1.15, 0.4][i % 4];
+      g.fillStyle = shade(c + Math.random() * 0.1);
+      g.beginPath();
+      const x = Math.random() * 512, y = Math.random() * 512, r = Math.random() * 5 + 1;
+      g.ellipse(x, y, r, r * (0.5 + Math.random() * 0.5), Math.random() * 3, 0, 7); g.fill();
+    }
+  } else if (kind === 'rooftile') {
+    const rows = 8, h = 512 / rows;
+    for (let r = 0; r < rows; r++) for (let c = -1; c < 9; c++) {
+      const off = r % 2 ? 32 : 0, x = c * 64 + off, y = r * h;
+      const gr = g.createLinearGradient(0, y, 0, y + h);
+      gr.addColorStop(0, shade(0.75)); gr.addColorStop(0.7, shade(1.05)); gr.addColorStop(1, shade(0.6));
+      g.fillStyle = gr; g.fillRect(x + 1, y, 62, h - 2);
+    }
+  } else if (kind === 'woodpanel') {
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = shade(0.88 + Math.random() * 0.22); g.fillRect(i * 64, 0, 62, 512);
+      g.fillStyle = shade(0.55); g.fillRect(i * 64 + 62, 0, 2, 512);
+    }
+    for (let i = 0; i < 500; i++) {
+      g.strokeStyle = shade(0.8 + Math.random() * 0.15);
+      g.beginPath(); const x = Math.random() * 512; g.moveTo(x, 0); g.bezierCurveTo(x + 5, 170, x - 5, 340, x, 512); g.stroke();
+    }
+  } else if (kind === 'rug') {
+    g.fillStyle = shade(0.8); g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = shade(1.2); g.lineWidth = 18; g.strokeRect(30, 30, 452, 452);
+    g.lineWidth = 4; g.strokeRect(60, 60, 392, 392);
+    noise(0.12, 30000);
   } else if (kind === 'stone') {
     for (let i = 0; i < 60; i++) {
       g.fillStyle = shade(0.8 + Math.random() * 0.35);
@@ -172,7 +218,7 @@ export function makeMaterials(spec, baseUrl) {
 
 // ---------- 기본 도형 ----------
 // 박스 UV를 미터 단위로 맞춰 텍스처가 늘어나지 않게 함
-function box(w, h, d, mat, ox = 0, oy = 0) {
+function box(w, h, d, mat, ox = 0, oy = 0) { // mat: 재질 1개 또는 6면 배열
   const geo = new THREE.BoxGeometry(w, h, d);
   const uv = geo.attributes.uv;
   const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
@@ -205,7 +251,7 @@ function extrudePlan(outline, z, h, mat, holes = []) {
 }
 
 // ---------- 벽 + 개구부 ----------
-function buildWall(w, H, mats, defaults) {
+function buildWall(w, H, mats, defaults, opts = {}) {
   const [x1, y1] = w.from, [x2, y2] = w.to;
   const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
   const t = w.thickness ?? defaults.wallThickness;
@@ -213,7 +259,17 @@ function buildWall(w, H, mats, defaults) {
   const g = new THREE.Group();
   g.position.set(x1, 0, -y1);
   g.rotation.y = Math.atan2(dy, dx);
-  const mat = mats[w.material || 'wall'];
+  const exMat = mats[w.material || 'wall'], inMat = mats[w.interiorMaterial || 'interior'];
+  // 외벽이면 바깥면=외장, 안쪽면=실내마감 / 칸막이벽이면 양면 실내마감
+  let mat = exMat;
+  const isExterior = opts.exteriorOnly || w.exterior || (!w.interior && t >= (defaults.exteriorMin ?? 0.25));
+  if (opts.exteriorOnly) mat = exMat;
+  else if (!isExterior) mat = inMat;
+  else if (opts.center) {
+    const nx = dy / L, ny = -dx / L; // 오른쪽 법선 = 로컬 +z
+    const s = (opts.center[0] - (x1 + dx / 2)) * nx + (opts.center[1] - (y1 + dy / 2)) * ny;
+    mat = s > 0 ? [exMat, exMat, exMat, exMat, inMat, exMat] : [exMat, exMat, exMat, exMat, exMat, inMat];
+  }
   const ext = w.extend === false ? 0 : t / 2; // 모서리 겹침
   const ops = (w.openings || []).map((o) => {
     const type = o.type || 'window';
@@ -305,7 +361,7 @@ function buildRoof(roof, outline, top, mats, defaults) {
     if (ph > 0) {
       for (let i = 0; i < out.length; i++) {
         const w = { from: out[i], to: out[(i + 1) % out.length], thickness: roof.parapetThickness ?? 0.2, material: roof.wallMaterial || 'wall' };
-        const p = buildWall(w, ph, mats, defaults);
+        const p = buildWall(w, ph, mats, defaults, { exteriorOnly: true });
         p.position.y = top + th;
         g.add(p);
       }
@@ -400,7 +456,7 @@ function buildRoof(roof, outline, top, mats, defaults) {
     const hb = alongY
       ? { from: high === 'north' ? [b.minX, b.maxY] : [b.minX, b.minY], to: high === 'north' ? [b.maxX, b.maxY] : [b.maxX, b.minY] }
       : { from: high === 'east' ? [b.maxX, b.minY] : [b.minX, b.minY], to: high === 'east' ? [b.maxX, b.maxY] : [b.minX, b.maxY] };
-    const hw = buildWall({ ...hb, thickness: t, material: roof.wallMaterial || 'wall' }, rise, mats, defaults);
+    const hw = buildWall({ ...hb, thickness: t, material: roof.wallMaterial || 'wall' }, rise, mats, defaults, { exteriorOnly: true });
     hw.position.y += top;
     g.add(hw);
     return g;
@@ -430,7 +486,7 @@ function buildExtra(e, mats) {
   if (e.type === 'railing') {
     // from→to 난간 (유리 or 바)
     const g = new THREE.Group();
-    const w = buildWall({ from: e.from, to: e.to, thickness: 0.02, material: e.material || 'glass', extend: false }, e.height ?? 1.1, mats, { wallThickness: 0.02 });
+    const w = buildWall({ from: e.from, to: e.to, thickness: 0.02, material: e.material || 'glass', extend: false }, e.height ?? 1.1, mats, { wallThickness: 0.02 }, { exteriorOnly: true });
     w.position.y = e.z ?? 0;
     g.add(w);
     return g;
@@ -477,11 +533,28 @@ function buildOne(b, mats, defaults) {
     fg.position.y = elev;
     const slab = f.slab ?? 0.25;
     if (f.outline && slab > 0) fg.add(extrudePlan(f.outline, 0, slab, mats[f.slabMaterial || 'slab'], f.voids));
+    if (f.outline) {
+      const fl = extrudePlan(f.floorOutline || f.outline, slab + 0.001, 0.007, mats[f.floorMaterial || 'floor'], f.voids);
+      fl.castShadow = false; fl.name = 'floorFinish'; fg.add(fl);
+      if (floorGroups.length > 0) {
+        const cl = extrudePlan(f.outline, -0.008, 0.006, mats.ceiling, f.voids);
+        cl.castShadow = false; cl.name = 'ceiling'; fg.add(cl);
+      }
+    }
+    const pts = (f.outline || []);
+    const center = pts.length ? [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length] : null;
     const wallG = new THREE.Group();
     wallG.position.y = slab;
-    (f.walls || []).forEach((w) => wallG.add(buildWall(w, f.height - slab, mats, defaults)));
+    (f.walls || []).forEach((w) => wallG.add(buildWall(w, f.height - slab, mats, defaults, { center: f.center || center })));
     fg.add(wallG);
-    (f.extras || []).forEach((e) => { const m = buildExtra(e, mats); if (m) fg.add(m); });
+    (f.extras || []).forEach((e) => {
+      const m = buildExtra(e, mats); if (!m) return;
+      if (e.role) m.userData.role = e.role;
+      fg.add(m);
+      if (e.role === 'roof' && e.type === 'extrude') { // 옥상 슬래브 밑 천장
+        const cl = extrudePlan(e.outline, (e.z ?? 0) - 0.008, 0.006, mats.ceiling); cl.castShadow = false; fg.add(cl);
+      }
+    });
     group.add(fg);
     floorGroups.push(fg);
     if (f.outline) lastOutline = f.outline;
@@ -490,13 +563,15 @@ function buildOne(b, mats, defaults) {
   let roofGroup = null;
   if (b.roof && (b.roof.outline || lastOutline)) {
     roofGroup = buildRoof(b.roof, lastOutline, elev, mats, defaults);
+    const cl = extrudePlan(b.roof.outline || lastOutline, elev - 0.008, 0.006, mats.ceiling);
+    cl.castShadow = false; roofGroup.add(cl);
     group.add(roofGroup);
   }
   (b.extras || []).forEach((e) => { const m = buildExtra(e, mats); if (m) group.add(m); });
   const [px, py] = b.position || [0, 0];
   group.position.set(px, 0, -py);
   group.rotation.y = ((b.rotation ?? 0) * Math.PI) / 180; // 도면상 반시계(+) 회전
-  return { name: group.name, group, floors: floorGroups, roof: roofGroup, top: elev };
+  return { name: group.name, group, floors: floorGroups, roof: roofGroup, top: elev, spec: b };
 }
 
 // ---------- 메인 ----------

@@ -42,7 +42,7 @@ A = {
       W([3.6, 1.3], [4.4, 1.3], t=0.15), W([5.6, 1.3], [6.3, 1.3], t=0.15),
     ],
     "extras": [
-      slabx(rect(0, 0, 3.6, 4.7), 0, 0.02, "deck"),
+      slabx(rect(0, 0, 3.6, 4.7), 0.3, 0.02, "deck"),
       slabx(rect(3.6, 1.3, 6.3, 4.7), 3.0, 0.15),                             # 다락 바닥
       slabx(rect(-E, -E, 3.6, 4.7 + E), 3.05, 0.4, "wall"),                   # 데크 캐노피 (RF +3.6)
       col(0.0, 0.0, 3.05), col(0.0, 4.7, 3.05),
@@ -98,10 +98,10 @@ B2 = {
     slabx(rect(0, 0, 6.6, 3.0), 0.3, 0.02, "deck"),
     slabx(rect(6.6, 0, 18, 1.2), 0.3, 0.02, "deck"),
     rail([0, 0], [18, 0], 0.3), rail([0, 0], [0, 3.0], 0.3), rail([18, 0], [18, 1.2], 0.3),
-    slabx(rect(-E, 3.0 - E, 9.6, 6.9 + E), 3.6, 0.3, "wall"),
-    slabx(rect(6.6 - E, 1.2 - E, 9.6, 3.0), 3.6, 0.3, "wall"),
-    slabx(rect(12.3, 1.2 - E, 18 + E, 6.9 + E), 3.6, 0.3, "wall"),
-    slabx(rect(9.6, 1.2, 12.3, 6.9), 3.3, 0.15, "wall"),   # 계단실 상부 얇은 슬래브
+    {**slabx(rect(-E, 3.0 - E, 9.6, 6.9 + E), 3.6, 0.3, "wall"), "role": "roof"},
+    {**slabx(rect(6.6 - E, 1.2 - E, 9.6, 3.0), 3.6, 0.3, "wall"), "role": "roof"},
+    {**slabx(rect(12.3, 1.2 - E, 18 + E, 6.9 + E), 3.6, 0.3, "wall"), "role": "roof"},
+    {**slabx(rect(9.6, 1.2, 12.3, 6.9), 3.3, 0.15, "wall"), "role": "roof"},   # 계단실 상부 얇은 슬래브
   ],
 }
 B = {"name": "B동", "floors": [B1, B2]}
@@ -122,7 +122,7 @@ C1 = {
     W([8.3, 3.9], [11, 3.9], t=0.2), W([8.3, 1.9], [11, 1.9], t=0.2),
   ],
   "extras": [
-    slabx([[0, 7.5], [0, 3.03], [-3.09, -0.48], [0.44, -3.54], [3.56, 0], [3.1, 0], [3.1, 7.5]], 0, 0.3, "deck"),
+    slabx([[0, 7.5], [0, 3.03], [-3.09, -0.48], [0.44, -3.54], [3.56, 0], [3.1, 0], [3.1, 7.5]], 0, 0.325, "deck"),
     col(0.0, 7.5, 3.0, 0.3), col(0.0, 3.2, 3.0, 0.3),
     {"type": "stairs", "at": [8.45, 2.4], "dir": 0, "steps": 9, "riser": 0.183, "width": 0.9, "material": "slab"},
     {"type": "stairs", "at": [10.9, 3.4], "dir": 180, "steps": 9, "riser": 0.183, "width": 0.9, "z": 1.65, "material": "slab"},
@@ -182,6 +182,32 @@ trees = []
 for i, (dx, dy) in enumerate(tree_disp):
     x, y = site(650 + dx * 0.535, 180 + dy * 0.535); trees.append([x, y, [4.5, 6, 5, 7, 5.5][i % 5]])
 
+A["rooms"] = [
+  {"floor": 0, "name": "A동 스튜디오", "type": "office", "rect": [6.45, 0.15, 11.65, 4.55], "facing": "e", "ceiling": 3.1},
+  {"floor": 0, "name": "A동 데크", "type": "deck", "rect": [0.2, 0.3, 3.4, 4.4], "facing": "s"},
+]
+B["rooms"] = [
+  {"floor": 0, "name": "B동 다목적홀", "type": "hall", "rect": [0.15, 0.15, 7.65, 6.75], "facing": "s"},
+  {"floor": 0, "name": "B동 라운지", "type": "lounge", "rect": [12.45, 0.15, 17.85, 3.8], "facing": "s"},
+  {"floor": 0, "name": "B동 주방", "type": "kitchen", "rect": [12.45, 3.95, 17.85, 6.75], "facing": "s"},
+  {"floor": 1, "name": "B동 서측세대 거실", "type": "living", "rect": [0.15, 3.15, 5.95, 6.75], "facing": "s"},
+  {"floor": 1, "name": "B동 서측세대 침실", "type": "bedroom", "rect": [6.2, 4.4, 9.5, 6.75], "facing": "n"},
+  {"floor": 1, "name": "B동 동측세대 거실", "type": "living", "rect": [14.7, 1.35, 17.85, 4.9], "facing": "e"},
+  {"floor": 1, "name": "B동 동측세대 주방", "type": "kitchen", "rect": [12.45, 1.35, 14.55, 5.1], "facing": "e"},
+  {"floor": 1, "name": "B동 2층 테라스", "type": "deck", "rect": [0.3, 0.3, 6.4, 2.8], "facing": "s"},
+]
+C["rooms"] = [
+  {"floor": 0, "name": "C동 거실", "type": "living", "rect": [3.3, 0.2, 8.1, 3.7], "facing": "w", "ceiling": 3.0},
+  {"floor": 0, "name": "C동 다이닝", "type": "dining", "rect": [3.3, 3.9, 8.1, 7.3], "facing": "w"},
+  {"floor": 0, "name": "C동 주방", "type": "kitchen", "rect": [8.45, 4.05, 10.85, 5.9], "facing": "w"},
+  {"floor": 0, "name": "C동 데크", "type": "deck", "rect": [0.25, 3.6, 2.9, 7.25], "facing": "w"},
+  {"floor": 1, "name": "C동 침실1", "type": "bedroom", "rect": [0.15, 0.15, 2.95, 3.75], "facing": "s"},
+  {"floor": 1, "name": "C동 다실", "type": "tearoom", "rect": [3.25, 4.98, 6.2, 7.35], "facing": "n"},
+  {"floor": 1, "name": "C동 침실2", "type": "bedroom", "rect": [8.45, 4.0, 10.85, 7.35], "facing": "e"},
+]
+Wn["rooms"] = [
+  {"floor": 0, "name": "별채 스튜디오", "type": "studio", "rect": [0.2, 0.2, 4.5, 5.3], "facing": "s", "ceiling": 3.1},
+]
 for _b in [A, B, C, Wn]:
     for _f in _b["floors"]:
         _f["slabMaterial"] = "wall"   # 슬래브 옆면도 외단열 마감으로 연속
@@ -191,7 +217,7 @@ spec = {
   "location": {"address": "제주 서귀포시 강정동 2877-1", "lat": 33.2370, "lng": 126.4800, "utcOffset": 9, "northAngle": 90,
                "note": "지도 핀·강정항(33°14′N 126°29′E) 기준 근사값. 배치도 방위표 기준 도면 오른쪽이 북쪽"},
   "defaults": {"wallThickness": 0.3},
-  "finishes": {"wall": "stucco-white", "frame": "darkgrey", "glass": "clear", "deck": "wood"},
+  "finishes": {"wall": "stucco-white", "roof": "membrane", "frame": "darkgrey", "glass": "clear", "door": "walnut", "deck": "wood", "floor": "oak", "interior": "white"},
   "materials": {
     "wall":  {"color": "#efede6", "roughness": 0.92, "pattern": "plaster", "tile": 2},
     "slab":  {"color": "#cfcac0", "roughness": 0.9},

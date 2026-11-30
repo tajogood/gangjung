@@ -24,43 +24,99 @@
 </header>
 
 <aside class="panel">
-  <section>
-    <h2>시점</h2>
-    <div id="views" class="btns"></div>
-    <button id="copyView" class="ghost">현재 시점 복사</button>
-  </section>
-  <section>
-    <h2>일조</h2>
-    <label class="row">날짜 <input type="date" id="date"></label>
-    <div class="btns small">
-      <button data-preset="03-20">춘분</button><button data-preset="06-21">하지</button>
-      <button data-preset="09-23">추분</button><button data-preset="12-21">동지</button>
-    </div>
-    <label class="row">시간 <b id="timeLabel"></b></label>
-    <input type="range" id="time" min="300" max="1230" step="5">
-    <p id="sunInfo" class="muted"></p>
-  </section>
-  <section id="finishBox">
-    <h2>마감재</h2>
-    <label class="row">적용 대상 <select id="fTarget"></select></label>
-    <div id="fSlots"></div>
-    <button id="fReset" class="ghost">도면 기본값으로</button>
-  </section>
-  <section>
-    <h2>동 · 층</h2>
-    <div id="layers"></div>
-  </section>
-  <section id="refsBox">
-    <h2>도면 · 사진 비교</h2>
-    <div id="refs" class="thumbs"></div>
-  </section>
-  <section>
-    <h2>내보내기</h2>
-    <div class="btns">
-      <button id="shot">이미지 저장 (PNG)</button>
-      <button id="glb">3D 모델 (GLB)</button>
-    </div>
-  </section>
+  <nav class="tabs">
+    <button data-tab="design" class="on">설계</button>
+    <button data-tab="interior">인테리어</button>
+    <button data-tab="render">렌더</button>
+    <button data-tab="view">보기</button>
+  </nav>
+
+  <div class="tab" id="tab-design">
+    <section>
+      <h2>설계 테마</h2>
+      <select id="theme" class="wide"></select>
+      <p class="muted">테마를 고르면 지붕·창호·마감·인테리어가 한 번에 바뀝니다. 아래에서 개별로 다시 조정할 수 있어요.</p>
+    </section>
+    <section>
+      <label class="row"><b>적용 대상</b> <select id="dTarget"></select></label>
+    </section>
+    <section>
+      <h2>형태 · 창호</h2>
+      <div id="designSlots"></div>
+    </section>
+    <section>
+      <h2>외장 마감</h2>
+      <div id="extSlots"></div>
+    </section>
+    <section>
+      <button id="resetAll" class="ghost">도면 원안으로 되돌리기</button>
+    </section>
+  </div>
+
+  <div class="tab" id="tab-interior" hidden>
+    <section>
+      <h2>가구 스타일</h2>
+      <select id="iStyle" class="wide"></select>
+      <label class="row"><span>가구 표시</span><input type="checkbox" id="iShow" checked></label>
+    </section>
+    <section>
+      <label class="row"><b>적용 대상</b> <select id="iTarget"></select></label>
+      <div id="intSlots"></div>
+    </section>
+    <section>
+      <h2>내부 둘러보기</h2>
+      <select id="rooms" class="wide"><option value="">방을 고르세요</option></select>
+      <label class="row"><span>투시</span>
+        <select id="cutaway">
+          <option value="none">전체 보기</option>
+          <option value="roof">지붕 숨기기</option>
+          <option value="ground">1층만 보기</option>
+        </select>
+      </label>
+    </section>
+  </div>
+
+  <div class="tab" id="tab-render" hidden>
+    <section>
+      <h2>렌더 모드</h2>
+      <select id="rMode" class="wide"></select>
+      <p class="muted" id="rNote"></p>
+    </section>
+    <section>
+      <h2>일조</h2>
+      <label class="row">날짜 <input type="date" id="date"></label>
+      <div class="btns small">
+        <button data-preset="03-20">춘분</button><button data-preset="06-21">하지</button>
+        <button data-preset="09-23">추분</button><button data-preset="12-21">동지</button>
+      </div>
+      <label class="row">시간 <b id="timeLabel"></b></label>
+      <input type="range" id="time" min="300" max="1380" step="5">
+      <p id="sunInfo" class="muted"></p>
+    </section>
+    <section>
+      <h2>내보내기</h2>
+      <div class="btns">
+        <button id="shot">이미지 저장 (PNG)</button>
+        <button id="glb">3D 모델 (GLB)</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="tab" id="tab-view" hidden>
+    <section>
+      <h2>시점</h2>
+      <div id="views" class="btns"></div>
+      <button id="copyView" class="ghost">현재 시점 복사</button>
+    </section>
+    <section>
+      <h2>동 · 층</h2>
+      <div id="layers"></div>
+    </section>
+    <section id="refsBox">
+      <h2>도면 · 사진 비교</h2>
+      <div id="refs" class="thumbs"></div>
+    </section>
+  </div>
 </aside>
 
 <div id="overlay" hidden>
@@ -71,6 +127,7 @@
     <button id="closeOverlay">닫기</button>
   </div>
 </div>
+<div id="busy" hidden>다시 짓는 중…</div>
 <div id="toast" hidden></div>
 <script type="module" src="js/viewer.js"></script>
 </body>

@@ -14,9 +14,13 @@
  },
  "finishes": {
   "wall": "stucco-white",
+  "roof": "membrane",
   "frame": "darkgrey",
   "glass": "clear",
-  "deck": "wood"
+  "door": "walnut",
+  "deck": "wood",
+  "floor": "oak",
+  "interior": "white"
  },
  "materials": {
   "wall": {
@@ -388,7 +392,7 @@
          4.7
         ]
        ],
-       "z": 0,
+       "z": 0.3,
        "height": 0.02,
        "material": "deck"
       },
@@ -510,7 +514,34 @@
     -27.92,
     -2.11
    ],
-   "rotation": 0
+   "rotation": 0,
+   "rooms": [
+    {
+     "floor": 0,
+     "name": "A동 스튜디오",
+     "type": "office",
+     "rect": [
+      6.45,
+      0.15,
+      11.65,
+      4.55
+     ],
+     "facing": "e",
+     "ceiling": 3.1
+    },
+    {
+     "floor": 0,
+     "name": "A동 데크",
+     "type": "deck",
+     "rect": [
+      0.2,
+      0.3,
+      3.4,
+      4.4
+     ],
+     "facing": "s"
+    }
+   ]
   },
   {
    "name": "B동",
@@ -1160,7 +1191,8 @@
        ],
        "z": 3.6,
        "height": 0.3,
-       "material": "wall"
+       "material": "wall",
+       "role": "roof"
       },
       {
        "type": "extrude",
@@ -1184,7 +1216,8 @@
        ],
        "z": 3.6,
        "height": 0.3,
-       "material": "wall"
+       "material": "wall",
+       "role": "roof"
       },
       {
        "type": "extrude",
@@ -1208,7 +1241,8 @@
        ],
        "z": 3.6,
        "height": 0.3,
-       "material": "wall"
+       "material": "wall",
+       "role": "roof"
       },
       {
        "type": "extrude",
@@ -1232,7 +1266,8 @@
        ],
        "z": 3.3,
        "height": 0.15,
-       "material": "wall"
+       "material": "wall",
+       "role": "roof"
       }
      ],
      "slabMaterial": "wall"
@@ -1242,6 +1277,104 @@
    "position": [
     2.039,
     -2.546
+   ],
+   "rooms": [
+    {
+     "floor": 0,
+     "name": "B동 다목적홀",
+     "type": "hall",
+     "rect": [
+      0.15,
+      0.15,
+      7.65,
+      6.75
+     ],
+     "facing": "s"
+    },
+    {
+     "floor": 0,
+     "name": "B동 라운지",
+     "type": "lounge",
+     "rect": [
+      12.45,
+      0.15,
+      17.85,
+      3.8
+     ],
+     "facing": "s"
+    },
+    {
+     "floor": 0,
+     "name": "B동 주방",
+     "type": "kitchen",
+     "rect": [
+      12.45,
+      3.95,
+      17.85,
+      6.75
+     ],
+     "facing": "s"
+    },
+    {
+     "floor": 1,
+     "name": "B동 서측세대 거실",
+     "type": "living",
+     "rect": [
+      0.15,
+      3.15,
+      5.95,
+      6.75
+     ],
+     "facing": "s"
+    },
+    {
+     "floor": 1,
+     "name": "B동 서측세대 침실",
+     "type": "bedroom",
+     "rect": [
+      6.2,
+      4.4,
+      9.5,
+      6.75
+     ],
+     "facing": "n"
+    },
+    {
+     "floor": 1,
+     "name": "B동 동측세대 거실",
+     "type": "living",
+     "rect": [
+      14.7,
+      1.35,
+      17.85,
+      4.9
+     ],
+     "facing": "e"
+    },
+    {
+     "floor": 1,
+     "name": "B동 동측세대 주방",
+     "type": "kitchen",
+     "rect": [
+      12.45,
+      1.35,
+      14.55,
+      5.1
+     ],
+     "facing": "e"
+    },
+    {
+     "floor": 1,
+     "name": "B동 2층 테라스",
+     "type": "deck",
+     "rect": [
+      0.3,
+      0.3,
+      6.4,
+      2.8
+     ],
+     "facing": "s"
+    }
    ]
   },
   {
@@ -1482,7 +1615,7 @@
         ]
        ],
        "z": 0,
-       "height": 0.3,
+       "height": 0.325,
        "material": "deck"
       },
       {
@@ -1945,6 +2078,93 @@
    "position": [
     30.298,
     18.219
+   ],
+   "rooms": [
+    {
+     "floor": 0,
+     "name": "C동 거실",
+     "type": "living",
+     "rect": [
+      3.3,
+      0.2,
+      8.1,
+      3.7
+     ],
+     "facing": "w",
+     "ceiling": 3.0
+    },
+    {
+     "floor": 0,
+     "name": "C동 다이닝",
+     "type": "dining",
+     "rect": [
+      3.3,
+      3.9,
+      8.1,
+      7.3
+     ],
+     "facing": "w"
+    },
+    {
+     "floor": 0,
+     "name": "C동 주방",
+     "type": "kitchen",
+     "rect": [
+      8.45,
+      4.05,
+      10.85,
+      5.9
+     ],
+     "facing": "w"
+    },
+    {
+     "floor": 0,
+     "name": "C동 데크",
+     "type": "deck",
+     "rect": [
+      0.25,
+      3.6,
+      2.9,
+      7.25
+     ],
+     "facing": "w"
+    },
+    {
+     "floor": 1,
+     "name": "C동 침실1",
+     "type": "bedroom",
+     "rect": [
+      0.15,
+      0.15,
+      2.95,
+      3.75
+     ],
+     "facing": "s"
+    },
+    {
+     "floor": 1,
+     "name": "C동 다실",
+     "type": "tearoom",
+     "rect": [
+      3.25,
+      4.98,
+      6.2,
+      7.35
+     ],
+     "facing": "n"
+    },
+    {
+     "floor": 1,
+     "name": "C동 침실2",
+     "type": "bedroom",
+     "rect": [
+      8.45,
+      4.0,
+      10.85,
+      7.35
+     ],
+     "facing": "e"
+    }
    ]
   },
   {
@@ -2144,7 +2364,22 @@
     20.489,
     13.745
    ],
-   "rotation": -54.7
+   "rotation": -54.7,
+   "rooms": [
+    {
+     "floor": 0,
+     "name": "별채 스튜디오",
+     "type": "studio",
+     "rect": [
+      0.2,
+      0.2,
+      4.5,
+      5.3
+     ],
+     "facing": "s",
+     "ceiling": 3.1
+    }
+   ]
   }
  ],
  "render": {
