@@ -474,12 +474,14 @@ export function buildBuilding(spec, baseUrl) {
 
   // 대지
   const site = spec.site || {};
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(site.groundRadius ?? 400, 64), mats[site.groundMaterial || 'ground']);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.02;
-  ground.receiveShadow = true;
-  ground.name = 'ground';
-  root.add(ground);
+  const ground = spec.landscape ? null : new THREE.Mesh(new THREE.CircleGeometry(site.groundRadius ?? 400, 64), mats[site.groundMaterial || 'ground']);
+  if (ground) {
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.02;
+    ground.receiveShadow = true;
+    ground.name = 'ground';
+    root.add(ground);
+  }
   if (site.outline) {
     const lot = extrudePlan(site.outline, -0.02, 0.03, mats[site.lotMaterial || 'lot']);
     lot.castShadow = false;

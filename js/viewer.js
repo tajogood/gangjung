@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { Sky } from 'three/addons/Sky.js';
 import { GLTFExporter } from 'three/addons/GLTFExporter.js';
 import { buildBuilding } from './building.js';
+import { buildLandscape } from './landscape.js';
 import { sunPosition, sunDirection } from './sun.js';
 
 const $ = (s) => document.querySelector(s);
@@ -13,7 +14,7 @@ const base = new URL(`projects/${pid}/`, location.href);
 
 // ---------- 렌더러 ----------
 const canvas = $('#c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.55;
@@ -21,13 +22,14 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 50000);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI / 2 - 0.02;
+controls.maxDistance = 80000;
 
 const sky = new Sky();
-sky.scale.setScalar(20000);
+sky.scale.setScalar(300000);
 scene.add(sky);
 const su = sky.material.uniforms;
 su.turbidity.value = 6; su.rayleigh.value = 1.6; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.8;
@@ -49,7 +51,7 @@ skyScene.add(skyForEnv);
 let envRT = null;
 
 // ---------- 상태 ----------
-let spec, model, bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
+let spec, model, land = null, marker = null, bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
 
 function planToWorld(x, y, h) {
@@ -61,6 +63,7 @@ function worldToPlan(v) {
 }
 
 // ---------- 태양 ----------
+const smoothT = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 let envTimer = null;
 function updateSun() {
   const dateStr = $('#date').value;
@@ -84,6 +87,11 @@ function updateSun() {
   sun.position.copy(center).addScaledVector(dir, radius * 3);
   sun.target.position.copy(center);
   renderer.toneMappingExposure = altitude > 0 ? 0.5 : 0.25;
+  if (scene.fog) {
+    const haze = new THREE.Color(0x3a4660).lerp(new THREE.Color(0xe6b48a), smoothT(-0.05, 0.08, altitude)).lerp(new THREE.Color(0xbccbd8), smoothT(0.08, 0.35, altitude));
+    scene.fog.color.copy(haze);
+  }
+  if (land) land.setMonth(M);
   clearTimeout(envTimer);
   envTimer = setTimeout(() => {
     envRT?.dispose();
@@ -103,14 +111,15 @@ function autoViews() {
 }
 
 function goView(v, animate = true) {
-  const eye = v.world ? new THREE.Vector3(...v.eye) : planToWorld(...v.eye);
-  const tgt = v.world ? new THREE.Vector3(...v.target) : planToWorld(...v.target);
+  const conv = (p) => (v.en ? new THREE.Vector3(p[0], p[2], -p[1]) : v.world ? new THREE.Vector3(...p) : planToWorld(...p));
+  const eye = conv(v.eye), tgt = conv(v.target);
   camera.fov = v.fov || 45;
   camera.updateProjectionMatrix();
   if (!animate) { camera.position.copy(eye); controls.target.copy(tgt); return; }
   const e0 = camera.position.clone(), t0 = controls.target.clone(), t = performance.now();
+  const far = eye.distanceTo(e0) > 2000;
   const step = () => {
-    const k = Math.min(1, (performance.now() - t) / 700), s = k * k * (3 - 2 * k);
+    const k = Math.min(1, (performance.now() - t) / (far ? 1400 : 700)), s = k * k * (3 - 2 * k);
     camera.position.lerpVectors(e0, eye, s);
     controls.target.lerpVectors(t0, tgt, s);
     if (k < 1) requestAnimationFrame(step);
@@ -244,6 +253,15 @@ async function init() {
   model = buildBuilding(spec, base.href);
   scene.add(model.root);
   model.root.updateMatrixWorld(true);
+  if (spec.landscape) {
+    const lot = (spec.site?.outline || []).map(([x, y]) => { const w = planToWorld(x, y, 0); return [w.x, -w.z]; });
+    land = await buildLandscape(spec.landscape, loc, base.href, lot.length ? [lot] : []);
+    scene.add(land.group);
+    scene.fog = new THREE.FogExp2(0xbccbd8, spec.landscape.haze ?? 5.5e-5);
+    marker = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 16), new THREE.MeshBasicMaterial({ color: 0xe5483b, fog: false }));
+    marker.rotation.x = Math.PI;
+    scene.add(marker);
+  }
 
   // 건물만으로 범위 계산 (지면 제외)
   bounds.makeEmpty();
@@ -261,7 +279,23 @@ async function init() {
   goView(spec.views?.[0] || autoViews()[0], false);
   updateSun();
   $('#loading').hidden = true;
-  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta();
+    controls.update();
+    if (land) {
+      land.update(dt);
+      scene.fog.density = (spec.landscape.haze ?? 5.5e-5) * 2500 / (2500 + Math.max(0, camera.position.y) * 4);
+    }
+    if (marker) { // 멀리서 볼 때 대지 위치 표시
+      const d = camera.position.distanceTo(center);
+      marker.visible = d > 1500;
+      const s = d * 0.03;
+      marker.scale.setScalar(s);
+      marker.position.set(center.x, 10 + s * 0.7 + s * 0.4, center.z);
+    }
+    renderer.render(scene, camera);
+  });
   window.__ready = true;
 }
 init().catch((e) => {

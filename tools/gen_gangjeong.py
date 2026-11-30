@@ -185,8 +185,8 @@ for i, (dx, dy) in enumerate(tree_disp):
 spec = {
   "name": "강정동 2877-1 근생 및 단독주택",
   "subtitle": "A동 사무소 · B동 사무소+다가구 · C동 다가구+사무소",
-  "location": {"address": "제주 서귀포시 강정동 2877-1", "lat": 33.2445, "lng": 126.4780, "utcOffset": 9, "northAngle": 90,
-               "note": "좌표는 강정동 일대 근사값. 배치도 방위표 기준 도면 오른쪽이 북쪽"},
+  "location": {"address": "제주 서귀포시 강정동 2877-1", "lat": 33.2370, "lng": 126.4800, "utcOffset": 9, "northAngle": 90,
+               "note": "지도 핀·강정항(33°14′N 126°29′E) 기준 근사값. 배치도 방위표 기준 도면 오른쪽이 북쪽"},
   "defaults": {"wallThickness": 0.3},
   "materials": {
     "wall":  {"color": "#efede6", "roughness": 0.92, "pattern": "plaster", "tile": 2},
@@ -220,6 +220,11 @@ def view(name, b, eye, tgt, fov=50):
 centers = [f2s(A, 5.9, 2.35), f2s(B, 9, 3.45), f2s(C, 5.5, 3.75), f2s(Wn, 2.35, 4.1)]
 spec["site"]["trees"] = [t for t in trees if min(math.hypot(t[0]-c[0], t[1]-c[1]) for c in centers) > 12]
 spec["views"] = [
+    {"name": "대지 주변 조감", "en": True, "eye": [-170, -270, 150], "target": [0, 0, 0], "fov": 45},
+    {"name": "한라산 조망", "en": True, "eye": [20, -260, 3], "target": [470, 1689, 70], "fov": 38},
+    {"name": "원경 조감", "en": True, "eye": [-1500, -2600, 900], "target": [600, 1500, 0], "fov": 50},
+    {"name": "남쪽 바다", "en": True, "eye": [10, 30, 25], "target": [0, -1500, -25], "fov": 55},
+    {"name": "섬 전체", "en": True, "eye": [6000, -40000, 24000], "target": [6000, 9000, 0], "fov": 45},
     view("전경 조감", B, (0, -55, 42), (8, 10, 0), 45),
     view("A동 정면", A, (5.9, -14, 1.6), (5.9, 2.35, 2.2)),
     view("B동 정면", B, (9, -19, 1.6), (9, 3.45, 3.4)),
@@ -227,6 +232,70 @@ spec["views"] = [
     view("C동 데크·별채", C, (-14, 10, 1.6), (-1, 0, 2.5)),
     view("B동 2층 테라스", B, (2.5, 0.6, 5.2), (16, 1.0, 4.6), 65),
 ]
+# ---------------- 주변 풍경 ----------------
+# 설계개요 현장안내도(항공사진, 북쪽 위) 크롭 → 2배 확대본 기준 px. 대지 북단·남동단 2점으로 맞춤 (1.64 raw px/m)
+def aen(dx, dy):
+    u, v = dx / 2, dy / 2
+    return [round(-23.1 + (u - 255) / 1.64, 1), round(47.6 - (v - 59) / 1.64, 1)]
+def apoly(pts): return [aen(*p) for p in pts]
+gh = [
+ [(398,222),(548,218),(575,250),(568,352),(380,355),(388,300)], [(565,382),(650,392),(705,470),(700,500),(548,435)],
+ [(318,92),(484,160),(470,212),(305,145)], [(230,135),(410,205),(395,255),(225,180)],
+ [(0,0),(205,80),(215,150),(130,265),(0,250)], [(0,358),(240,370),(240,440),(0,462)],
+ [(0,460),(250,445),(255,570),(65,660),(0,650)], [(255,460),(380,470),(385,570),(260,575)],
+ [(290,585),(385,585),(385,680),(300,680)], [(432,0),(520,0),(515,55),(440,40)], [(240,0),(300,0),(305,105),(245,105)],
+]
+villa = aen(495, 505)
+spec["landscape"] = {
+  "island": {"rotation": 18},
+  "coast": {"src": "context/coast-sdf.png", "scale": 24, "offset": 128,
+            "affine": {"x": [0.01704473, -0.00040682, 556.16783288], "y": [0.00014211, -0.01759564, 677.72882153]}, "note": "제공 지도 이미지에서 해안선 추출 → 부호거리장(m/24+128). 지도 기준점 4곳으로 위치 보정"},
+  "haze": 5.5e-5,
+  "peaks": [
+    {"name": "한라산", "lat": 33.3617, "lng": 126.5292, "height": 1947, "shape": "shield", "radius": 15500, "power": 2.0, "elongation": 2.0},
+    {"name": "고근산", "lat": 33.2727, "lng": 126.5097, "height": 396, "radius": 430},
+    {"name": "군산", "lat": 33.2468, "lng": 126.3880, "height": 334, "radius": 480},
+    {"name": "산방산", "lat": 33.2393, "lng": 126.3134, "height": 395, "radius": 360},
+    {"name": "송악산", "lat": 33.2010, "lng": 126.2900, "height": 104, "radius": 380},
+    {"name": "범섬", "lat": 33.2183, "lng": 126.5134, "height": 87, "radius": 170},
+    {"name": "문섬", "lat": 33.2270, "lng": 126.5660, "height": 85, "radius": 190},
+    {"name": "섶섬", "lat": 33.2290, "lng": 126.5935, "height": 155, "radius": 230},
+  ],
+  "aerial": {"src": "context/aerial.jpg", "center": [-32.25, -51.18], "size": [292.7, 269.5]},
+  "greenhouses": [{"outline": apoly(g), "height": 3.8} for g in gh],
+  "buildings": [
+    {"name": "바다와섬민박", "outline": apoly([(460,485),(530,485),(530,525),(460,525)]), "height": 9.5, "windows": True},
+    {"outline": apoly([(365,725),(560,715),(565,785),(370,800)]), "height": 10, "windows": True},
+    {"outline": apoly([(585,760),(765,758),(765,825),(590,825)]), "height": 7, "windows": True},
+    {"outline": apoly([(790,690),(955,685),(955,750),(790,752)]), "height": 7, "windows": True},
+    {"outline": apoly([(320,420),(395,420),(395,470),(320,470)]), "height": 4.5, "material": "grey"},
+  ],
+  "houses": [
+    {"at": [150, 165], "size": [18, 8, 4], "rot": 8, "roof": "gable", "roofColor": "#c8642f", "material": "cream"},
+    {"at": [182, 150], "size": [16, 8, 4], "rot": 8, "roof": "gable", "roofColor": "#c8642f", "material": "cream"},
+  ],
+  "roads": [{"path": [aen(-1500, -420), aen(0, 232), aen(250, 340), aen(560, 440), aen(960, 560), aen(2600, 1050)], "width": 9}],
+  "streams": [{"name": "강정천", "path": [[120, 2200], [100, 1100], aen(850, 0), aen(830, 200), aen(810, 400), aen(820, 560), aen(830, 700), aen(850, 884), [55, -820]], "width": 8, "forest": 45, "trees": 1500}],
+  "palms": [[villa[0], villa[1] + 14, 6, 14], [40, -40, 3, 10], [-70, 75, 4, 12], [110, 130, 5, 20]],
+  "villages": [
+    {"name": "강정마을", "at": [-900, 350], "radius": 450, "count": 170},
+    {"name": "도순·월평", "at": [-200, 1600], "radius": 1300, "count": 140},
+    {"name": "대천동", "at": [1900, 800], "radius": 700, "count": 90},
+    {"name": "신시가지 아파트", "at": [2700, 2200], "radius": 600, "count": 26, "kind": "apartment"},
+    {"name": "서귀포 시내", "at": [7600, 1300], "radius": 1300, "count": 260},
+    {"name": "중문", "at": [-6200, 400], "radius": 1300, "count": 160},
+    {"name": "주변 하우스", "at": [-450, 0], "radius": 700, "count": 55, "kind": "greenhouse", "rot": -20},
+  ],
+  "scatter": {"trees": 4500, "radius": 3200, "shrubs": 2600},
+}
+spec["references"] = [
+  {"src": "context/photo-hallasan-1.jpg", "title": "현장 사진 – 한라산 방향", "view": "한라산 조망"},
+  {"src": "context/photo-hallasan-2.jpg", "title": "현장 사진 – 한라산·고근산", "view": "한라산 조망"},
+  {"src": "context/photo-coast.jpg", "title": "강정 해안", "view": "남쪽 바다"},
+  {"src": "context/panorama.jpg", "title": "주변 파노라마"},
+  {"src": "context/map-satellite.jpg", "title": "위치 (위성)", "view": "섬 전체"},
+  {"src": "context/map.jpg", "title": "위치 (지도)", "view": "섬 전체"},
+] + spec["references"]
 out = os.path.join(os.path.dirname(__file__), "..", "projects", "gangjeong-2877-1", "building.json")
 json.dump(spec, open(out, "w"), ensure_ascii=False, indent=1)
 print("lot area m2 =", round(area, 1), "(공부상 1969)")
