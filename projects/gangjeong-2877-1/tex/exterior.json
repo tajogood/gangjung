@@ -1,0 +1,13 @@
+{
+ "lawn": "projects/gangjeong-2877-1/tex/ext_lawn.jpg",
+ "stucco": "projects/gangjeong-2877-1/tex/ext_stucco.jpg",
+ "roofColor": "#c4c4c2",
+ "deckColor": "#4b382e",
+ "stoneTones": [
+  "#3a342d",
+  "#4a433b",
+  "#5a5148",
+  "#6a6055"
+ ],
+ "pathStone": "#dbd2bf"
+}

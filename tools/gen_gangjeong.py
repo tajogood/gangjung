@@ -217,7 +217,7 @@ spec = {
   "location": {"address": "제주 서귀포시 강정동 2877-1", "lat": 33.2370, "lng": 126.4800, "utcOffset": 9, "northAngle": 90,
                "note": "지도 핀·강정항(33°14′N 126°29′E) 기준 근사값. 배치도 방위표 기준 도면 오른쪽이 북쪽"},
   "defaults": {"wallThickness": 0.3},
-  "finishes": {"wall": "stucco-white", "roof": "membrane", "frame": "darkgrey", "glass": "clear", "door": "walnut", "deck": "wood", "floor": "oak", "interior": "white"},
+  "finishes": {"wall": "photo-stucco", "roof": "photo", "frame": "darkgrey", "glass": "clear", "door": "walnut", "deck": "photo", "floor": "oak", "interior": "white"},
   "materials": {
     "wall":  {"color": "#efede6", "roughness": 0.92, "pattern": "plaster", "tile": 2},
     "slab":  {"color": "#cfcac0", "roughness": 0.9},
@@ -227,7 +227,7 @@ spec = {
     "door":  {"color": "#3b3e42", "roughness": 0.5},
     "deck":  {"color": "#a07a55", "pattern": "wood", "tile": 1.2, "roughness": 0.8},
     "ground": {"color": "#6f7d50", "roughness": 1},
-    "lot":   {"color": "#6f8f45", "pattern": "grass", "tile": 2.5, "roughness": 1},
+    "lot":   {"texture": "tex/ext_lawn.jpg", "tile": 2.2, "roughness": 1},
     "paving": {"color": "#b9b6ae", "pattern": "concrete", "tile": 3},
     "tree":  {"color": "#3f5a2e", "roughness": 1},
   },
@@ -436,6 +436,8 @@ for _b in spec["buildings"]:
             if _r["code"] in _looks: _r["looks"] = _looks[_r["code"]]
 spec["photoVersions"] = [{"id": "v1", "name": "1안"}, {"id": "v2", "name": "2안"}]
 out = os.path.join(_proj, "building.json")
+_ext = os.path.join(_proj, "tex", "exterior.json")
+if os.path.exists(_ext): spec["exterior"] = json.load(open(_ext))
 json.dump(spec, open(out, "w"), ensure_ascii=False, indent=1)
 print("lot area m2 =", round(area, 1), "(공부상 1969)")
 print("A", A["position"], "B", B["position"], "C", C["position"], "Wing", Wn["position"], Wn["rotation"])

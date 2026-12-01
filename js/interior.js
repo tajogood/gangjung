@@ -338,8 +338,9 @@ export function buildInterior(model, styleId, version = 'v1', baseUrl = location
           t.repeat.set(p.width / look.rug.size, p.depth / look.rug.size);
         } });
       }
-      if (look?.floor && r.type === 'deck') { // 데크 바닥은 방 크기만큼 깔기
-        const t = loadTex(look.floor.src, baseUrl); t.repeat.set(W / look.floor.size, D / look.floor.size);
+      const fl = r.type === 'deck' ? look?.floor : look?.roomFloor;
+      if (fl) { // 방 크기만큼 그 방 사진의 바닥을 깖 (데크는 데크 바닥)
+        const t = loadTex(fl.src, baseUrl); t.repeat.set(W / fl.size, D / fl.size);
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
         pl.rotation.x = -Math.PI / 2; pl.position.y = 0.002; pl.receiveShadow = true; g.add(pl);
       }

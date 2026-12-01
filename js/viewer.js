@@ -152,6 +152,7 @@ function updateSun() {
   bloom.strength = 0.1 + 0.25 * nightF;
   bloom.threshold = 0.95 - 0.08 * nightF;
   if (!md.clay && nightF > 0.2) renderer.toneMappingExposure = Math.max(renderer.toneMappingExposure, 0.5 + 0.35 * nightF);
+  baseExposure = renderer.toneMappingExposure;
   clearTimeout(envTimer);
   envTimer = setTimeout(() => {
     envRT?.dispose(); envRT = pmrem.fromScene(skyScene, 0, 0.1, 2000); scene.environment = envRT.texture;
@@ -201,8 +202,11 @@ function rebuild() {
   proj?.dispose();
   proj = createProjections(renderer, scene, model, interior, base);
   proj?.setVersion(S.pv); proj?.setEnabled(S.proj !== false);
+  // 걷는 중에 장면이 다시 만들어져도(모드·버전 변경 등) 같은 자리에서 계속 걷기
+  const wasWalking = walker?.active ? walker.state() : null;
   walker?.dispose();
   walker = createWalker({ scene, camera, canvas, model, interior, land, onExit: exitWalk });
+  if (wasWalking) { walker.enter(wasWalking.pos, wasWalking.yaw); walker.setFirstPerson(wasWalking.fp); }
   applyCut();
   buildLayers();
   applyMode();
@@ -427,7 +431,8 @@ function buildUI() {
   $('#rbVer').onclick = (e) => { const v = e.target.dataset.v; if (v) setPhotoVersion(v); };
   $('#fbWalk').onclick = () => startWalk();
   $('#walkStart').onclick = () => { $('#hero').classList.add('out'); startWalk(); };
-  $('#walkExit').onclick = () => walker?.exit();
+  // 나가기: 걷기 상태가 꼬여도 항상 화면을 원래대로
+  $('#walkExit').onclick = (e) => { e.stopPropagation(); if (walker?.active) walker.exit(); else exitWalk(camera.position.clone()); };
   $('#walkView').onclick = () => walker?.setFirstPerson(!walker.firstPerson);
   $('#fbProj').onclick = () => { S.proj = S.proj === false; proj?.setEnabled(S.proj); saveHash(); refreshCards(); };
   $('#fbVer').onclick = (e) => { const v = e.target.dataset.v; if (v) setPhotoVersion(v); };
@@ -671,7 +676,10 @@ function updateRoomCards() {
   });
 }
 // ---------- 걸어서 보기 ----------
-let walkPrev = null;
+let walkPrev = null, baseExposure = 0.5;
+// 실내 보조광: 사진처럼 따뜻하고 고르게 (걷기 중 실내에서만 켜짐)
+const indoorFill = new THREE.HemisphereLight(0xfff0dc, 0xa07c58, 0); scene.add(indoorFill);
+const coarse = matchMedia('(pointer:coarse)').matches;
 function startWalk() {
   if (!walker) return;
   let start = null, facing = null;
@@ -687,16 +695,41 @@ function startWalk() {
   S.cut = 'none'; $('#cutaway').value = 'none'; applyCut();
   controls.enabled = false;
   // 해 질 녘·밤이면 실내가 어둡고 번져 보이므로, 걷는 동안은 낮 실사 모드로 (나가면 되돌림)
-  walkPrev = { mode: S.mode, time: $('#time').value };
-  if (['sunset', 'bluehour', 'night', 'standard'].includes(S.mode)) { S.mode = 'photo'; $('#rMode').value = 'photo'; applyMode(); $('#time').value = 14 * 60; updateSun(); }
+  // 모드는 그대로(그냥 볼 때와 같은 화면), 실내 노출·보조광만 맞춤. 기본(빠름) 모드면 실사로
+  walkPrev = { mode: S.mode };
+  if (S.mode === 'standard') { S.mode = 'photo'; $('#rMode').value = 'photo'; applyMode(); }
   walker.enter(start, facing);
+  buildWalkRooms(focused || b);
+  if (coarse) gtao.enabled = false; // 휴대폰: 그늘 계산(AO)의 자글자글한 노이즈를 끄고 부드럽게
   $('#walkHud').hidden = false;
   toast('WASD·방향키로 이동, 드래그로 둘러보기 · Shift 달리기 · V 1인칭 · Esc 나가기');
 }
+// 걷기 중 방 이동 버튼 (같은 동 방들, 다른 동은 아래에)
+function buildWalkRooms(b) {
+  const box = $('#walkRooms'); box.innerHTML = '';
+  const add = (r, i) => { const el = document.createElement('button'); el.textContent = r.name.replace(r.building, '').trim() || r.name; el.onclick = () => walkTo(i); box.appendChild(el); };
+  interior.rooms.forEach((r, i) => { if (r.building === b.name) add(r, i); });
+  const other = document.createElement('select');
+  other.innerHTML = '<option value="">다른 동으로…</option>' + model.buildings.filter((x) => x.name !== b.name).map((x) => `<option>${x.name}</option>`).join('') + '<option value="__out">마당으로</option>';
+  other.onchange = (e) => {
+    const v = e.target.value; e.target.value = '';
+    if (v === '__out') { walker.teleport(center.clone(), null); return; }
+    const nb = model.buildings.find((x) => x.name === v); focused = nb;
+    const i = interior.rooms.findIndex((r) => r.building === v && r.type !== 'deck');
+    if (i >= 0) walkTo(i); buildWalkRooms(nb);
+  };
+  box.appendChild(other);
+}
+function walkTo(i) {
+  const r = interior.rooms[i]; const { eye, tgt } = roomView(r); const d = tgt.clone().sub(eye);
+  walker.teleport(r.group.getWorldPosition(new THREE.Vector3()), Math.atan2(-d.x, -d.z));
+}
 function exitWalk(p) {
   $('#walkHud').hidden = true;
-  if (walkPrev && walkPrev.mode !== S.mode) { S.mode = walkPrev.mode; $('#rMode').value = S.mode; applyMode(); $('#time').value = walkPrev.time; updateSun(); }
+  document.body.classList.remove('walking');
+  if (walkPrev && walkPrev.mode !== S.mode) { S.mode = walkPrev.mode; $('#rMode').value = S.mode; applyMode(); }
   walkPrev = null;
+  gtao.enabled = true; renderer.toneMappingExposure = baseExposure; indoorFill.intensity = 0; scene.environmentIntensity = 1;
   controls.enabled = true;
   controls.target.copy(p).add(new THREE.Vector3(0, 1.2, 0));
   camera.fov = 45; camera.updateProjectionMatrix();
@@ -796,7 +829,14 @@ async function init() {
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = clock.getDelta();
-    if (walker?.active) { walker.update(dt); if (camera.near !== 0.05) { camera.near = 0.05; camera.updateProjectionMatrix(); } }
+    if (walker?.active) {
+      walker.update(dt); if (camera.near !== 0.05) { camera.near = 0.05; camera.updateProjectionMatrix(); }
+      // 실내에서는 사진처럼 실내 밝기에 노출을 맞춤 (창밖은 조금 밝게 날아감)
+      const want = baseExposure * (walker.indoor ? 1.5 : 1.1), k = Math.min(1, dt * 3);
+      renderer.toneMappingExposure += (want - renderer.toneMappingExposure) * k;
+      indoorFill.intensity += ((walker.indoor ? 1.6 : 0) - indoorFill.intensity) * k;
+      scene.environmentIntensity += ((walker.indoor ? 0.55 : 1) - scene.environmentIntensity) * k;
+    }
     else { controls.update(); keepAboveGround(); }
     // 가까이선 작은 near, 멀리선 큰 near (깊이 정밀도 확보)
     const d = camera.position.distanceTo(controls.target);

@@ -15,6 +15,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R01_floor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -32,6 +36,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R01_floor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -83,6 +91,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R03_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -100,6 +112,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R03_floor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -121,6 +137,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R04_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -139,6 +159,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R04_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -156,6 +180,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R05_floor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -171,6 +199,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R05_floor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -193,6 +225,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R06_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -211,6 +247,10 @@
    "rug": {
     "src": "rooms/v2/tex/R06_rug_re.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R06_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -263,6 +303,10 @@
    "rug": {
     "src": "rooms/v1/tex/R08_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R08_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -282,6 +326,10 @@
    "rug": {
     "src": "rooms/v2/tex/R08_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R08_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -299,6 +347,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R09_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -314,6 +366,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R09_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -372,6 +428,10 @@
    "rug": {
     "src": "rooms/v1/tex/R11_rug_re.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R11_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -390,6 +450,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R11_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -410,6 +474,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R12_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -428,6 +496,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R12_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -444,6 +516,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R13_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -458,6 +534,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R13_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -504,6 +584,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R15_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -522,6 +606,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R15_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -538,6 +626,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R16_roomfloor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -553,6 +645,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R16_roomfloor.jpg",
+    "size": 1.1
    }
   }
  },
@@ -602,6 +698,10 @@
    "rug": {
     "src": "rooms/v1/tex/R06_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v1/tex/R18_floor.jpg",
+    "size": 1.1
    }
   },
   "v2": {
@@ -619,6 +719,10 @@
    "rug": {
     "src": "rooms/v2/tex/R11_rug.jpg",
     "size": 0.6
+   },
+   "roomFloor": {
+    "src": "rooms/v2/tex/R18_roomfloor.jpg",
+    "size": 1.1
    }
   }
  }

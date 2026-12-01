@@ -73,7 +73,7 @@ export function buildGarden(spec, model) {
     const geos = [rockGeometry(11), rockGeometry(23), rockGeometry(37)];
     // 돌마다 회갈색 톤을 조금씩 달리 (UV 없는 지오메트리라 텍스처 대신 인스턴스 색)
     const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, envMapIntensity: 0.6, flatShading: true });
-    const tones = ['#5b5650', '#4d4945', '#68625a', '#55514d', '#625a50'].map((c) => new THREE.Color(c));
+    const tones = (spec.exterior?.stoneTones || ['#5b5650', '#4d4945', '#68625a', '#55514d', '#625a50']).map((c) => new THREE.Color(c));
     const inst = [[], [], []];
     const H = G.wall.height ?? 1.1;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -105,7 +105,7 @@ export function buildGarden(spec, model) {
   if (G.paths?.length) {
     const stoneGeo = new THREE.CylinderGeometry(0.34, 0.36, 0.06, 9);
     stoneGeo.scale(1.25, 1, 0.85);
-    const stoneMat = new THREE.MeshStandardMaterial({ color: '#c9c5bd', roughness: 0.9, map: (() => { const t = proceduralTexture('concrete', '#c4c0b8'); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })() });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: spec.exterior?.pathStone || '#c9c5bd', roughness: 0.9, map: (() => { const t = proceduralTexture('concrete', '#c4c0b8'); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })() });
     const stones = [], bol = [];
     for (const path of G.paths) {
       const P = path.map(([x, y]) => toW(x, y, 0));

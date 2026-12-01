@@ -158,3 +158,22 @@ body.walking #focusBar, body.walking #roomCards, body.walking .panel, body.walki
 #walkPad i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.3)}
 @media (pointer:coarse){#walkPad{display:block}.walkBar .keys{display:none}}
 canvas{touch-action:none}
+
+@media (max-width:640px){
+  body.walking header #addr, body.walking header #map, body.walking header #openHero, body.walking header #walkStart{display:none}
+  body.walking header h1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+  body.walking #walkRoom{top:auto;bottom:86px}
+  header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+  header #addr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+}
+
+#walkRooms{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:92vw}
+#walkRooms button,#walkRooms select{border:0;background:rgba(255,255,255,.92);color:#111;padding:7px 12px;border-radius:999px;font:600 12px/1 inherit;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#walkRooms select{background:rgba(18,20,24,.8);color:#fff;font-weight:500}
+#walkExit{position:relative;z-index:2}
+@media (max-width:640px){#walkRooms{top:auto;bottom:130px;left:170px;right:8px;transform:none;justify-content:flex-start;max-width:none}#walkRooms button,#walkRooms select{padding:6px 9px;font-size:11px}body.walking #walkRoom{bottom:auto;top:62px}}
+@media (max-width:640px){
+  #focusBar{flex-wrap:wrap;justify-content:center;width:94vw;border-radius:18px;padding:8px;gap:6px;bottom:12px}
+  #focusBar .seg button,#focusBar .walkBtn{white-space:nowrap;padding:6px 9px;font-size:12px}
+  #fbName{width:100%;text-align:center;font-size:13px}
+}

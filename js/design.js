@@ -45,7 +45,7 @@ export const DESIGN_OPTIONS = {
 export const THEMES = [
   { id: 'plan', name: '도면 원안 · 모던 화이트',
     design: { roof: 'plan', window: 'plan', frame: 'plan', door: 'plan' },
-    finishes: { wall: 'stucco-white', roof: 'membrane', frame: 'darkgrey', glass: 'clear', door: 'walnut', deck: 'wood', floor: 'oak', interior: 'white' },
+    finishes: { wall: 'photo-stucco', roof: 'photo', frame: 'darkgrey', glass: 'clear', door: 'walnut', deck: 'photo', floor: 'oak', interior: 'white' },
     interior: 'photo' },
   { id: 'resort', name: '제주 리조트 · 전면창',
     design: { roof: 'plan', window: 'full', frame: 'slim', door: 'glass' },

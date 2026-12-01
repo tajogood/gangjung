@@ -187,6 +187,11 @@ export function createWalker({ scene, camera, canvas, model, interior, land, onE
     active = true; avatar.visible = !firstPerson; lastRoom = null; avatar.rotation.y = yaw; vel.set(0, 0, 0);
     document.body.classList.add('walking');
   }
+  function teleport(p, facingYaw) {
+    if (!active) return;
+    pos.copy(freeSpot(p)); vel.set(0, 0, 0); vy = 0;
+    if (facingYaw != null) { yaw = facingYaw; avatar.rotation.y = yaw; }
+  }
   function exit() {
     if (!active) return;
     active = false; avatar.visible = false; keys.clear(); joy.x = joy.y = 0;
@@ -248,10 +253,10 @@ export function createWalker({ scene, camera, canvas, model, interior, land, onE
   }
 
   return {
-    enter, exit, update, setFirstPerson,
-    get active() { return active; }, _dbg: () => ({ furn: furnBoxes.length, pos: pos.toArray(), hit: inFurn(pos.x, pos.y, pos.z) }),
+    enter, exit, update, setFirstPerson, teleport, state: () => ({ pos: pos.clone(), yaw, fp: firstPerson }),
+    get active() { return active; }, get indoor() { return !!lastRoom; }, _dbg: () => ({ furn: furnBoxes.length, pos: pos.toArray(), hit: inFurn(pos.x, pos.y, pos.z) }),
     get firstPerson() { return firstPerson; },
     refresh(newInterior) { interior = newInterior; if (active) { collect(); boxes = roomBoxes(); } },
-    dispose() { scene.remove(avatar); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); },
+    dispose() { active = false; scene.remove(avatar); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('wheel', onWheel); },
   };
 }

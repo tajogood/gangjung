@@ -13,12 +13,12 @@
   "wallThickness": 0.3
  },
  "finishes": {
-  "wall": "stucco-white",
-  "roof": "membrane",
+  "wall": "photo-stucco",
+  "roof": "photo",
   "frame": "darkgrey",
   "glass": "clear",
   "door": "walnut",
-  "deck": "wood",
+  "deck": "photo",
   "floor": "oak",
   "interior": "white"
  },
@@ -62,9 +62,8 @@
    "roughness": 1
   },
   "lot": {
-   "color": "#6f8f45",
-   "pattern": "grass",
-   "tile": 2.5,
+   "texture": "tex/ext_lawn.jpg",
+   "tile": 2.2,
    "roughness": 1
   },
   "paving": {
@@ -521,6 +520,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R01_floor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -538,6 +541,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R01_floor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -1373,6 +1380,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R03_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -1390,6 +1401,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R03_floor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -1434,6 +1449,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R04_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -1452,6 +1471,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R04_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -1492,6 +1515,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R05_floor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -1507,6 +1534,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R05_floor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -1552,6 +1583,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R06_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -1570,6 +1605,10 @@
        "rug": {
         "src": "rooms/v2/tex/R06_rug_re.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R06_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -1668,6 +1707,10 @@
        "rug": {
         "src": "rooms/v1/tex/R08_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R08_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -1687,6 +1730,10 @@
        "rug": {
         "src": "rooms/v2/tex/R08_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R08_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -1727,6 +1774,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R09_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -1742,6 +1793,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R09_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -2552,6 +2607,10 @@
        "rug": {
         "src": "rooms/v1/tex/R11_rug_re.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R11_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -2570,6 +2629,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R11_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -2613,6 +2676,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R12_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -2631,6 +2698,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R12_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -2670,6 +2741,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R13_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -2684,6 +2759,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R13_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -2776,6 +2855,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R15_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -2794,6 +2877,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R15_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -2833,6 +2920,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R16_roomfloor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -2848,6 +2939,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R16_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -3145,6 +3240,10 @@
        "rug": {
         "src": "rooms/v1/tex/R06_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v1/tex/R18_floor.jpg",
+        "size": 1.1
        }
       },
       "v2": {
@@ -3162,6 +3261,10 @@
        "rug": {
         "src": "rooms/v2/tex/R11_rug.jpg",
         "size": 0.6
+       },
+       "roomFloor": {
+        "src": "rooms/v2/tex/R18_roomfloor.jpg",
+        "size": 1.1
        }
       }
      }
@@ -8013,5 +8116,18 @@
    "id": "v2",
    "name": "2안"
   }
- ]
+ ],
+ "exterior": {
+  "lawn": "projects/gangjeong-2877-1/tex/ext_lawn.jpg",
+  "stucco": "projects/gangjeong-2877-1/tex/ext_stucco.jpg",
+  "roofColor": "#c4c4c2",
+  "deckColor": "#4b382e",
+  "stoneTones": [
+   "#3a342d",
+   "#4a433b",
+   "#5a5148",
+   "#6a6055"
+  ],
+  "pathStone": "#dbd2bf"
+ }
 }

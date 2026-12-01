@@ -233,6 +233,11 @@ for b in spec["buildings"]:
     for r in b.get("rooms", []):
         grp[r["code"]] = "deck" if r["type"] == "deck" else f'{b["name"]}:{r.get("floor", 0)}'
 vers = {v for c in looks for v in looks[c]}
+own_floor = {(c, v): dict(L["floor"]) for c, lv in looks.items() for v, L in lv.items() if L.get("floor")}
+best_clean = {}
+for (c, v), f in own_floor.items():
+    if grp.get(c) != "deck" and (v not in best_clean or f["q"] > best_clean[v]["q"]):
+        best_clean[v] = f
 gmed = {}
 for c, lv in looks.items():
     for v, L in lv.items():
@@ -295,6 +300,20 @@ for key, med_key in (("floor", "floorMed"), ("rug", "rugMed")):
             fn = f"tex/{c}_{key}_re.jpg"
             recolor(os.path.join(ROOT, bf["src"]), tgt, os.path.join(ROOT, "rooms", v, fn))
             lv[v][key] = {"src": f"rooms/{v}/{fn}", "size": bf["size"], "q": bf["q"] * 0.9}
+
+# 방마다 바닥: 사진마다 바닥 톤이 달라서, 깨끗한 결에 그 방 사진의 바닥 색을 입힌 걸 방 바닥에 깖
+for c, lv in looks.items():
+    if grp.get(c) == "deck":
+        continue
+    for v, L in lv.items():
+        own = own_floor.get((c, v))
+        best = best_clean.get(v)
+        if own and best and own["q"] >= 0.5 * best["q"]:
+            L["roomFloor"] = {k_: own[k_] for k_ in ("src", "size")}
+        elif best and L.get("floorMed"):
+            fn = f"tex/{c}_roomfloor.jpg"
+            recolor(os.path.join(ROOT, best["src"]), L["floorMed"], os.path.join(ROOT, "rooms", v, fn))
+            L["roomFloor"] = {"src": f"rooms/{v}/{fn}", "size": best["size"]}
 
 for lv in looks.values():
     for L in lv.values():

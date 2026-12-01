@@ -7,6 +7,7 @@ export const FINISHES = {
   wall: {
     label: '외벽',
     options: [
+      { id: 'photo-stucco', name: '실사 사진 · 백색 스타코', image: 'projects/gangjeong-2877-1/tex/ext_stucco.jpg', tile: [1.6, 1.6], roughness: 0.93, bump: 0.25 },
       { id: 'stucco-white', name: '백색 외단열 스타코 (도면)', color: '#efede6', pattern: 'plaster', tile: [2, 2], roughness: 0.92, bump: 0.3 },
       { id: 'stucco-grey', name: '회색 스타코', color: '#b8b6b0', pattern: 'plaster', tile: [2, 2], roughness: 0.92, bump: 0.3 },
       { id: 'basalt', name: '제주 현무암 판석', color: '#837f78', pattern: 'basalt', tile: [1.2, 1.2], roughness: 0.95, bump: 1.4 },
@@ -23,6 +24,7 @@ export const FINISHES = {
   roof: {
     label: '지붕재',
     options: [
+      { id: 'photo', name: '실사 사진 · 회색 골강판', color: '#c4c4c2', pattern: 'seam', tile: [1.6, 1.6], roughness: 0.45, metalness: 0.45, bump: 0.5 },
       { id: 'membrane', name: '옥상 방수 (회색)', color: '#9a9d98', roughness: 0.8 },
       { id: 'zinc', name: '징크 스탠딩심', color: '#5d6266', pattern: 'seam', tile: [3.2, 3.2], roughness: 0.4, metalness: 0.6, bump: 0.6 },
       { id: 'slate', name: '슬레이트 기와', color: '#4a4d52', pattern: 'rooftile', tile: [2.4, 2.4], roughness: 0.7, bump: 1.0 },
@@ -61,6 +63,7 @@ export const FINISHES = {
   deck: {
     label: '데크·테라스',
     options: [
+      { id: 'photo', name: '실사 사진 · 짙은 목재 데크', color: '#705445', pattern: 'wood', tile: [1.2, 1.2], roughness: 0.75, bump: 0.6 },
       { id: 'wood', name: '목재 데크 (기본)', color: '#a07a55', pattern: 'wood', tile: [1.2, 1.2], roughness: 0.8, bump: 0.6 },
       { id: 'charred', name: '탄화목 데크', color: '#5b4333', pattern: 'wood', tile: [1.2, 1.2], roughness: 0.8, bump: 0.6 },
       { id: 'basalt', name: '현무암 판석', color: '#64615c', pattern: 'basalt', tile: [1.2, 1.2], roughness: 0.95, bump: 1.2 },
@@ -94,7 +97,14 @@ export const FINISHES = {
 };
 
 const texCache = new Map();
+const imgLoader = new THREE.TextureLoader();
 function texFor(o) {
+  if (o.image) {
+    if (!texCache.has(o.image)) { const t0 = imgLoader.load(new URL(o.image, document.baseURI).href); t0.colorSpace = THREE.SRGBColorSpace; texCache.set(o.image, t0); }
+    const t = texCache.get(o.image).clone(); t.needsUpdate = true;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / o.tile[0], 1 / o.tile[1]); t.anisotropy = 8;
+    return t;
+  }
   const key = `${o.pattern}|${o.color}`;
   if (!texCache.has(key)) texCache.set(key, proceduralTexture(o.pattern, o.color));
   const t = texCache.get(key).clone();
@@ -106,7 +116,7 @@ function texFor(o) {
 }
 
 export function applyFinish(mat, o) {
-  if (o.pattern) {
+  if (o.pattern || o.image) {
     const t = texFor(o);
     mat.map = t;
     mat.bumpMap = t;
