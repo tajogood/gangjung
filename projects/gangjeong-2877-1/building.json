@@ -494,7 +494,13 @@
      ],
      "facing": "e",
      "ceiling": 3.1,
-     "code": "R01"
+     "code": "R01",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R01.jpg",
+       "thumb": "rooms/v1/thumb/R01.jpg"
+      }
+     }
     },
     {
      "floor": 0,
@@ -507,7 +513,13 @@
       4.4
      ],
      "facing": "s",
-     "code": "R02"
+     "code": "R02",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R02.jpg",
+       "thumb": "rooms/v1/thumb/R02.jpg"
+      }
+     }
     }
    ]
   },
@@ -1258,7 +1270,13 @@
       6.75
      ],
      "facing": "s",
-     "code": "R03"
+     "code": "R03",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R03.jpg",
+       "thumb": "rooms/v1/thumb/R03.jpg"
+      }
+     }
     },
     {
      "floor": 0,
@@ -1271,7 +1289,13 @@
       3.8
      ],
      "facing": "s",
-     "code": "R04"
+     "code": "R04",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R04.jpg",
+       "thumb": "rooms/v1/thumb/R04.jpg"
+      }
+     }
     },
     {
      "floor": 0,
@@ -1284,7 +1308,13 @@
       6.75
      ],
      "facing": "s",
-     "code": "R05"
+     "code": "R05",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R05.jpg",
+       "thumb": "rooms/v1/thumb/R05.jpg"
+      }
+     }
     },
     {
      "floor": 1,
@@ -1297,7 +1327,13 @@
       6.75
      ],
      "facing": "s",
-     "code": "R06"
+     "code": "R06",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R06.jpg",
+       "thumb": "rooms/v1/thumb/R06.jpg"
+      }
+     }
     },
     {
      "floor": 1,
@@ -1310,7 +1346,13 @@
       6.75
      ],
      "facing": "n",
-     "code": "R07"
+     "code": "R07",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R07.jpg",
+       "thumb": "rooms/v1/thumb/R07.jpg"
+      }
+     }
     },
     {
      "floor": 1,
@@ -1323,7 +1365,13 @@
       4.9
      ],
      "facing": "e",
-     "code": "R08"
+     "code": "R08",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R08.jpg",
+       "thumb": "rooms/v1/thumb/R08.jpg"
+      }
+     }
     },
     {
      "floor": 1,
@@ -1336,7 +1384,13 @@
       5.1
      ],
      "facing": "e",
-     "code": "R09"
+     "code": "R09",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R09.jpg",
+       "thumb": "rooms/v1/thumb/R09.jpg"
+      }
+     }
     },
     {
      "floor": 1,
@@ -1349,7 +1403,13 @@
       2.8
      ],
      "facing": "s",
-     "code": "R10"
+     "code": "R10",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R10.jpg",
+       "thumb": "rooms/v1/thumb/R10.jpg"
+      }
+     }
     }
    ]
   },
@@ -2068,7 +2128,13 @@
      ],
      "facing": "w",
      "ceiling": 3.0,
-     "code": "R11"
+     "code": "R11",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R11.jpg",
+       "thumb": "rooms/v1/thumb/R11.jpg"
+      }
+     }
     },
     {
      "floor": 0,
@@ -2081,7 +2147,13 @@
       7.3
      ],
      "facing": "w",
-     "code": "R12"
+     "code": "R12",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R12.jpg",
+       "thumb": "rooms/v1/thumb/R12.jpg"
+      }
+     }
     },
     {
      "floor": 0,
@@ -2094,7 +2166,13 @@
       5.9
      ],
      "facing": "w",
-     "code": "R13"
+     "code": "R13",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R13.jpg",
+       "thumb": "rooms/v1/thumb/R13.jpg"
+      }
+     }
     },
     {
      "floor": 0,
@@ -2107,7 +2185,13 @@
       7.25
      ],
      "facing": "w",
-     "code": "R14"
+     "code": "R14",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R14.jpg",
+       "thumb": "rooms/v1/thumb/R14.jpg"
+      }
+     }
     },
     {
      "floor": 1,
@@ -2120,7 +2204,13 @@
       3.75
      ],
      "facing": "s",
-     "code": "R15"
+     "code": "R15",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R15.jpg",
+       "thumb": "rooms/v1/thumb/R15.jpg"
+      }
+     }
     },
     {
      "floor": 1,
@@ -2133,7 +2223,13 @@
       7.35
      ],
      "facing": "n",
-     "code": "R16"
+     "code": "R16",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R16.jpg",
+       "thumb": "rooms/v1/thumb/R16.jpg"
+      }
+     }
     },
     {
      "floor": 1,
@@ -2146,7 +2242,13 @@
       7.35
      ],
      "facing": "e",
-     "code": "R17"
+     "code": "R17",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R17.jpg",
+       "thumb": "rooms/v1/thumb/R17.jpg"
+      }
+     }
     }
    ]
   },
@@ -2361,7 +2463,13 @@
      ],
      "facing": "s",
      "ceiling": 3.1,
-     "code": "R18"
+     "code": "R18",
+     "photos": {
+      "v1": {
+       "src": "rooms/v1/R18.jpg",
+       "thumb": "rooms/v1/thumb/R18.jpg"
+      }
+     }
     }
    ]
   }
@@ -7200,5 +7308,15 @@
    "shrubs": 900
   },
   "seed": 11
- }
+ },
+ "photoVersions": [
+  {
+   "id": "v1",
+   "name": "1안"
+  },
+  {
+   "id": "v2",
+   "name": "2안"
+  }
+ ]
 }

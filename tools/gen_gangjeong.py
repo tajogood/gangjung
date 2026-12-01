@@ -423,9 +423,14 @@ _n = 0
 for _b in spec["buildings"]:
     for _r in _b.get("rooms", []):
         _n += 1; _r["code"] = "R%02d" % _n
-        for _ext in ("jpg", "jpeg", "png", "webp"):
-            if os.path.exists(os.path.join(_proj, "rooms", f"{_r['code']}.{_ext}")):
-                _r["photo"] = f"rooms/{_r['code']}.{_ext}"; break
+        # 버전별 사진: rooms/v1/R01.jpg, rooms/v2/R01.jpg … (썸네일은 rooms/v1/thumb/)
+        _vers = sorted(d for d in os.listdir(os.path.join(_proj, "rooms")) if d.startswith("v")) if os.path.isdir(os.path.join(_proj, "rooms")) else []
+        _ph = {}
+        for _v in _vers:
+            if os.path.exists(os.path.join(_proj, "rooms", _v, f"{_r['code']}.jpg")):
+                _ph[_v] = {"src": f"rooms/{_v}/{_r['code']}.jpg", "thumb": f"rooms/{_v}/thumb/{_r['code']}.jpg"}
+        if _ph: _r["photos"] = _ph
+spec["photoVersions"] = [{"id": "v1", "name": "1안"}, {"id": "v2", "name": "2안"}]
 out = os.path.join(_proj, "building.json")
 json.dump(spec, open(out, "w"), ensure_ascii=False, indent=1)
 print("lot area m2 =", round(area, 1), "(공부상 1969)")

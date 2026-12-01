@@ -87,7 +87,7 @@ let garden = null, nightF = 0;
 let spec, model = null, land = null, marker = null, finishes = null, interior = null;
 let bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
-const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'modern', furniture: true, cut: 'none' };
+const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'modern', furniture: true, cut: 'none', pv: 'v1' };
 
 const RENDER_MODES = [
   { id: 'standard', name: '기본 (빠름)', note: '가장 가볍고 빠른 화면입니다.' },
@@ -409,6 +409,9 @@ function buildUI() {
   $('#fbFloors').onclick = (e) => { const c = e.target.dataset.c; if (c) setCutMode(c); };
   $('#fbClose').onclick = () => { focused = null; showFocusBar(); setCutMode('none'); goView(spec.views?.[0] || views[0]); };
   $('#rbClose').onclick = () => { $('#roomBox').hidden = true; };
+  $('#rbVer').onclick = (e) => { const v = e.target.dataset.v; if (v) setPhotoVersion(v); };
+  $('#fbVer').onclick = (e) => { const v = e.target.dataset.v; if (v) setPhotoVersion(v); };
+  addEventListener('keydown', (e) => { if ($('#roomBox').hidden) return; if (e.key === 'Escape') $('#roomBox').hidden = true; if (e.key === 'ArrowRight') $('#rbNext').click(); if (e.key === 'ArrowLeft') $('#rbPrev').click(); });
   $('#roomBox').onclick = (e) => { if (e.target.id === 'roomBox') $('#roomBox').hidden = true; };
 
   // 렌더 탭
@@ -596,21 +599,33 @@ function setCutMode(c) {
   if (focused) focusBuilding(focused); else showFocusBar();
 }
 
-// ---------- 방 사진 카드 ----------
+// ---------- 방 사진 카드 (1안/2안 선택) ----------
 const cardBox = () => $('#roomCards');
 let cards = [];
+const versions = () => (spec.photoVersions || []).filter((v) => interior?.rooms.some((r) => r.photos[v.id]));
+const photoOf = (r, v = S.pv) => r.photos[v] || Object.values(r.photos)[0] || null;
 function buildRoomCards() {
   cardBox().innerHTML = '';
   cards = interior.rooms.map((r, i) => {
     const el = document.createElement('button');
-    el.className = 'rcard' + (r.photo ? '' : ' empty');
-    el.innerHTML = (r.photo ? `<img src="${new URL(r.photo, base).href}" alt="" loading="lazy">` : '<i>사진 준비 중</i>')
-      + `<span>${r.name.replace(r.building, '').trim() || r.name}</span>`;
     el.onclick = () => openRoom(i);
     cardBox().appendChild(el);
     return { el, r, p: new THREE.Vector3() };
   });
+  refreshCards();
 }
+function refreshCards() {
+  cards.forEach(({ el, r }) => {
+    const ph = photoOf(r);
+    el.className = 'rcard' + (ph ? '' : ' empty');
+    el.innerHTML = (ph ? `<img src="${new URL(ph.thumb, base).href}" alt="" loading="lazy">` : '<i>사진 준비 중</i>')
+      + `<span>${r.name.replace(r.building, '').trim() || r.name}</span>`;
+  });
+  const vs = versions();
+  $('#fbVer').hidden = vs.length < 2;
+  $('#fbVer').innerHTML = vs.map((v) => `<button data-v="${v.id}" class="${S.pv === v.id ? 'on' : ''}">${v.name}</button>`).join('');
+}
+function setPhotoVersion(v) { S.pv = v; saveHash(); refreshCards(); if (!$('#roomBox').hidden && openIdx != null) openRoom(openIdx); }
 function updateRoomCards() {
   const on = focused && S.cut !== 'none';
   cardBox().hidden = !on;
@@ -626,11 +641,17 @@ function updateRoomCards() {
     if (ok) c.el.style.transform = `translate(${(c.p.x * 0.5 + 0.5) * w}px, ${(-c.p.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
   });
 }
+let openIdx = null;
 function openRoom(i) {
-  const r = interior.rooms[i];
+  openIdx = i;
+  const r = interior.rooms[i], ph = photoOf(r);
   $('#rbTitle').textContent = r.name;
   $('#rbSize').textContent = `${r.W.toFixed(1)} × ${r.D.toFixed(1)} m · 천장 ${r.H.toFixed(1)} m`;
-  $('#rbImg').innerHTML = r.photo ? `<img src="${new URL(r.photo, base).href}" alt="${r.name}">` : '<div class="noimg">이 방의 실사 사진은 아직 없어요.<br>3D로 들어가서 둘러볼 수 있어요.</div>';
+  $('#rbImg').innerHTML = ph ? `<img src="${new URL(ph.src, base).href}" alt="${r.name}">` : '<div class="noimg">이 방의 실사 사진은 아직 없어요.<br>3D로 들어가서 둘러볼 수 있어요.</div>';
+  const vs = versions();
+  $('#rbVer').innerHTML = vs.length > 1 ? vs.map((v) => `<button data-v="${v.id}" class="${S.pv === v.id ? 'on' : ''}" ${r.photos[v.id] ? '' : 'disabled'}>${v.name}</button>`).join('') : '';
+  $('#rbPrev').onclick = () => openRoom((i - 1 + interior.rooms.length) % interior.rooms.length);
+  $('#rbNext').onclick = () => openRoom((i + 1) % interior.rooms.length);
   $('#rbGo').onclick = () => {
     $('#roomBox').hidden = true;
     const { eye, tgt } = roomView(r);

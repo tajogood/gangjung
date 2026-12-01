@@ -304,7 +304,7 @@ export function buildInterior(model, styleId) {
         g.add(L);
         lights.push(L);
       }
-      rooms.push({ name: r.name, type: r.type, group: g, W, D, H, building: b.name, floor: r.floor ?? 0, code: r.code, photo: r.photo });
+      rooms.push({ name: r.name, type: r.type, group: g, W, D, H, building: b.name, floor: r.floor ?? 0, code: r.code, photos: r.photos || {} });
     }
   });
   return {
