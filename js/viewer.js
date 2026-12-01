@@ -14,6 +14,7 @@ import { DESIGN_OPTIONS, THEMES, applyDesign } from './design.js';
 import { INTERIOR_STYLES, buildInterior, roomView } from './interior.js';
 import { sunPosition, sunDirection } from './sun.js';
 import { buildGarden } from './garden.js';
+import { createProjections } from './projection.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -83,11 +84,11 @@ composer.addPass(new OutputPass());
 const clayMat = new THREE.MeshStandardMaterial({ color: '#f1efea', roughness: 0.92 });
 
 // ---------- 상태 ----------
-let garden = null, nightF = 0;
+let garden = null, nightF = 0, proj = null;
 let spec, model = null, land = null, marker = null, finishes = null, interior = null;
 let bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
-const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'modern', furniture: true, cut: 'none', pv: 'v1' };
+const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'modern', furniture: true, cut: 'none', pv: 'v1', proj: true };
 
 const RENDER_MODES = [
   { id: 'standard', name: '기본 (빠름)', note: '가장 가볍고 빠른 화면입니다.' },
@@ -195,6 +196,9 @@ function rebuild() {
   buildInteriorNow();
   garden?.dispose(); if (garden) scene.remove(garden.group);
   garden = buildGarden(spec, model); scene.add(garden.group); garden.setNight(nightF);
+  proj?.dispose();
+  proj = createProjections(renderer, scene, model, interior, base);
+  proj?.setVersion(S.pv); proj?.setEnabled(S.proj !== false);
   applyCut();
   buildLayers();
   applyMode();
@@ -410,6 +414,7 @@ function buildUI() {
   $('#fbClose').onclick = () => { focused = null; showFocusBar(); setCutMode('none'); goView(spec.views?.[0] || views[0]); };
   $('#rbClose').onclick = () => { $('#roomBox').hidden = true; };
   $('#rbVer').onclick = (e) => { const v = e.target.dataset.v; if (v) setPhotoVersion(v); };
+  $('#fbProj').onclick = () => { S.proj = S.proj === false; proj?.setEnabled(S.proj); saveHash(); refreshCards(); };
   $('#fbVer').onclick = (e) => { const v = e.target.dataset.v; if (v) setPhotoVersion(v); };
   addEventListener('keydown', (e) => { if ($('#roomBox').hidden) return; if (e.key === 'Escape') $('#roomBox').hidden = true; if (e.key === 'ArrowRight') $('#rbNext').click(); if (e.key === 'ArrowLeft') $('#rbPrev').click(); });
   $('#roomBox').onclick = (e) => { if (e.target.id === 'roomBox') $('#roomBox').hidden = true; };
@@ -608,26 +613,37 @@ function buildRoomCards() {
   cardBox().innerHTML = '';
   cards = interior.rooms.map((r, i) => {
     const el = document.createElement('button');
-    el.onclick = () => openRoom(i);
+    el.onclick = () => { if (S.proj !== false) enterRoom(i); else openRoom(i); };
     cardBox().appendChild(el);
     return { el, r, p: new THREE.Vector3() };
   });
   refreshCards();
 }
 function refreshCards() {
+  const onWall = S.proj !== false;
   cards.forEach(({ el, r }) => {
-    const ph = photoOf(r);
+    const ph = photoOf(r), nm = r.name.replace(r.building, '').trim() || r.name;
+    if (onWall) { el.className = 'rlabel'; el.innerHTML = `<span>${nm}</span><b>들어가기</b>`; return; }
     el.className = 'rcard' + (ph ? '' : ' empty');
-    el.innerHTML = (ph ? `<img src="${new URL(ph.thumb, base).href}" alt="" loading="lazy">` : '<i>사진 준비 중</i>')
-      + `<span>${r.name.replace(r.building, '').trim() || r.name}</span>`;
+    el.innerHTML = (ph ? `<img src="${new URL(ph.thumb, base).href}" alt="" loading="lazy">` : '<i>사진 준비 중</i>') + `<span>${nm}</span>`;
   });
+  $('#fbProj').classList.toggle('on', onWall);
   const vs = versions();
   $('#fbVer').hidden = vs.length < 2;
   $('#fbVer').innerHTML = vs.map((v) => `<button data-v="${v.id}" class="${S.pv === v.id ? 'on' : ''}">${v.name}</button>`).join('');
 }
-function setPhotoVersion(v) { S.pv = v; saveHash(); refreshCards(); if (!$('#roomBox').hidden && openIdx != null) openRoom(openIdx); }
+function setPhotoVersion(v) { S.pv = v; saveHash(); proj?.setVersion(v); refreshCards(); if (!$('#roomBox').hidden && openIdx != null) openRoom(openIdx); }
 function updateRoomCards() {
-  const on = focused && S.cut !== 'none';
+  // 방 안에 들어가 있으면(카메라가 동 안) 라벨은 숨김
+  const inside = focused && (focused.box ??= new THREE.Box3().setFromObject(focused.group)).containsPoint(camera.position);
+  // 방 안 + 사진 입히기 중이면 그 동의 유리는 숨김 (사진에 이미 창이 그려져 있음)
+  const hideGlass = !!(inside && S.proj !== false);
+  if (focused && focused.glassHidden !== hideGlass) {
+    focused.glass ??= (() => { const a = []; focused.group.traverse((o) => { if (o.isMesh && !o.userData.isProj && [o.material].flat().some((m) => m?.transparent)) a.push(o); }); return a; })();
+    focused.glass.forEach((o) => { o.material = [o.material].flat().length > 1 ? o.material : o.material; o.visible = !hideGlass; });
+    focused.glassHidden = hideGlass;
+  }
+  const on = focused && S.cut !== 'none' && !inside;
   cardBox().hidden = !on;
   if (!on) return;
   const two = focused.floors.length > 1;
@@ -640,6 +656,14 @@ function updateRoomCards() {
     c.el.style.display = ok ? '' : 'none';
     if (ok) c.el.style.transform = `translate(${(c.p.x * 0.5 + 0.5) * w}px, ${(-c.p.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
   });
+}
+function enterRoom(i) {
+  const r = interior.rooms[i];
+  const { eye, tgt } = roomView(r);
+  // 사진을 찍은 바로 그 자리로 들어가면 3D가 사진과 겹쳐 보임 (방 안에서는 천장·지붕을 되살림)
+  if (S.cut !== 'none') { S.cut = 'none'; $('#cutaway').value = 'none'; applyCut(); showFocusBar(); }
+  goView({ eye, target: tgt, fov: 74 });
+  toast(`${r.name} — 사진을 만든 시점이에요. 드래그하면 둘러볼 수 있어요.`);
 }
 let openIdx = null;
 function openRoom(i) {
@@ -737,6 +761,7 @@ async function init() {
       scene.fog.density = (spec.landscape.haze ?? 5.5e-5) * (mode().weather === 'overcast' ? 2.2 : 1) * 2500 / (2500 + Math.max(0, camera.position.y) * 4);
     }
     updateRoomCards();
+    proj?.update(renderer.toneMappingExposure, nightF, camera.position);
     if (marker) {
       const dm = camera.position.distanceTo(center), s = dm * 0.03;
       marker.visible = dm > 1500; marker.scale.setScalar(s);
@@ -747,6 +772,7 @@ async function init() {
   });
   window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE });
   window.__api = { applyTheme, setMode: (m) => { S.mode = m; applyMode(); }, rooms: () => interior.rooms.map((r) => r.name),
+    enterRoom: (i) => enterRoom(i), setProj: (on) => { S.proj = on; proj?.setEnabled(on); refreshCards(); },
     goRoom: (i) => { const { eye, tgt } = roomView(interior.rooms[i]); goView({ eye, target: tgt, fov: 74 }, false); },
     setCut: (c) => setCutMode(c), focus: (n) => focusBuilding(model.buildings.find((b) => b.name === n)), setTime: (m) => { $('#time').value = m; updateSun(); } };
   window.__ready = true;

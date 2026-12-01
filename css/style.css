@@ -135,3 +135,9 @@ select.wide { max-width: none; width: 100%; }
 #rbVer button{border:0;background:none;color:#ddd;padding:7px 14px;border-radius:999px;font:inherit;cursor:pointer}
 #rbVer button.on{background:#fff;color:#111;font-weight:600}
 #rbVer button:disabled{opacity:.35;cursor:default}
+
+#fbProj{border:0;background:rgba(255,255,255,.1);color:#ddd;padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+#fbProj.on{background:#f3c46b;color:#111;font-weight:600}
+.rlabel{position:absolute;left:0;top:0;pointer-events:auto;border:0;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;background:rgba(18,20,24,.78);backdrop-filter:blur(8px);color:#fff;font:600 12px/1 inherit;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.rlabel b{font-weight:600;background:#fff;color:#111;border-radius:999px;padding:5px 9px}
+.rlabel:hover{background:rgba(18,20,24,.92)}
