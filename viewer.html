@@ -6,13 +6,35 @@
 <title>3D 뷰어</title>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
-{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/", "three/examples/jsm/": "./vendor/addons/",
-  "three-mesh-bvh": "./vendor/three-mesh-bvh.js", "three-gpu-pathtracer": "./vendor/three-gpu-pathtracer.js" } }
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
 </script>
+<link rel="icon" href="favicon.svg">
 </head>
 <body class="viewer">
 <canvas id="c"></canvas>
 <div id="loading">모델 불러오는 중…</div>
+
+<section id="hero">
+  <div class="slides" id="slides"></div>
+  <div class="shade"></div>
+  <div class="heroTop">
+    <div class="brand"><b id="hBrand"></b><span id="hAddr"></span></div>
+    <nav class="pill" id="hNav"></nav>
+  </div>
+  <div class="heroBody">
+    <p class="kicker" id="hKicker"></p>
+    <h1 id="hTitle"></h1>
+    <p class="lede" id="hText"></p>
+    <div class="ctaRow">
+      <button id="enter3d" class="cta">3D로 둘러보기</button>
+      <span class="loc"><i>⌖</i><span id="hLoc"></span></span>
+    </div>
+    <div class="stats" id="hStats"></div>
+  </div>
+  <div class="caption" id="hCaption"></div>
+  <div class="dots" id="hDots"></div>
+</section>
+<div id="hint" hidden>동을 클릭하면 지붕이 열려요</div>
 
 <header class="bar">
   <a href="./?list" class="back" title="프로젝트 목록">←</a>
@@ -21,6 +43,7 @@
     <p id="addr"></p>
   </div>
   <a id="map" target="_blank" rel="noopener">지도</a>
+  <button id="openHero" title="사진 보기">사진</button>
   <button id="togglePanel" title="패널 숨기기">☰</button>
 </header>
 
@@ -134,7 +157,6 @@
   </div>
 </div>
 <div id="busy" hidden>다시 짓는 중…</div>
-<div id="ptStatus" hidden></div>
 <div id="toast" hidden></div>
 <script type="module" src="js/viewer.js"></script>
 </body>

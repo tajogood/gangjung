@@ -13,6 +13,7 @@ import { FINISHES, createFinishManager } from './finishes.js';
 import { DESIGN_OPTIONS, THEMES, applyDesign } from './design.js';
 import { INTERIOR_STYLES, buildInterior, roomView } from './interior.js';
 import { sunPosition, sunDirection } from './sun.js';
+import { buildGarden } from './garden.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -37,7 +38,6 @@ controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.56; // 지상에서 산을 살짝 올려다보는 정도까지만
 controls.maxDistance = 80000;
 controls.minDistance = 0.8;
-controls.addEventListener('change', () => { if (photoActive && photo) { photo.resetPause(); photo.cameraChanged(); } });
 
 const sky = new Sky();
 sky.scale.setScalar(300000);
@@ -74,16 +74,17 @@ composer.addPass(new OutputPass());
 const clayMat = new THREE.MeshStandardMaterial({ color: '#f1efea', roughness: 0.92 });
 
 // ---------- 상태 ----------
-let photo = null, photoActive = false;
+let garden = null, nightF = 0;
 let spec, model = null, land = null, marker = null, finishes = null, interior = null;
 let bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
-const S = { boundary: true, bColor: 'cyan', theme: 'plan', design: {}, finish: {}, istyle: 'modern', furniture: true, mode: 'standard', cut: 'none' };
+const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'modern', furniture: true, cut: 'none' };
 
 const RENDER_MODES = [
   { id: 'standard', name: '기본 (빠름)', note: '가장 가볍고 빠른 화면입니다.' },
-  { id: 'pathtrace', name: '★ 포토 렌더 (패스트레이싱)', pt: true, note: '빛이 실제로 튕기는 것을 계산하는 사진 같은 렌더입니다. 카메라를 멈추면 몇 초~수십 초에 걸쳐 점점 선명해져요. 그래픽 성능이 좋은 PC를 권장합니다. 다 되면 [이미지 저장]으로 받으세요.' },
   { id: 'photo', name: '실사 · 맑은 날', post: true, note: '앰비언트 오클루전(그늘 깊이)과 블룸을 켭니다. 사양에 따라 느려질 수 있어요.' },
+  { id: 'sunset', name: '선셋 (해 질 녘 조명)', post: true, time: 'sunset', note: '해가 수평선에 걸린 시각. 외벽등·정원등·실내 불빛이 켜지기 시작합니다.' },
+  { id: 'bluehour', name: '블루아워 (일몰 20분 뒤)', post: true, time: 'bluehour', note: '해가 진 직후 하늘이 푸르게 남은 시간. 조명이 가장 예쁘게 보여요.' },
   { id: 'golden', name: '실사 · 골든아워', post: true, time: 'golden', note: '해 질 녘 낮은 햇빛으로 시간을 옮깁니다.' },
   { id: 'overcast', name: '실사 · 흐린 날', post: true, weather: 'overcast', note: '그림자가 부드러운 확산광 조명입니다.' },
   { id: 'night', name: '실사 · 야간 조명', post: true, time: 'night', lights: true, note: '해가 진 뒤 실내 조명이 켜집니다. 내부 조명은 인테리어 가구 위치 기준이에요.' },
@@ -132,12 +133,15 @@ function updateSun() {
     scene.fog.color.copy(haze);
   }
   if (land) land.setMonth(M);
-  interior?.setNight(!!md.lights && altitude < 0.02);
-  bloom.strength = md.lights && night ? 0.55 : 0.12;
-  bloom.threshold = md.lights && night ? 0.6 : 0.92;
+  // 해가 낮아질수록 실내·외벽·정원 조명이 켜짐 (모드와 무관하게 시각 기준)
+  nightF = md.clay ? 0 : smoothT(0.09, -0.07, altitude);
+  interior?.setNight(nightF > 0.25);
+  garden?.setNight(nightF);
+  bloom.strength = 0.12 + 0.45 * nightF;
+  bloom.threshold = 0.92 - 0.3 * nightF;
+  if (!md.clay && nightF > 0.2) renderer.toneMappingExposure = Math.max(renderer.toneMappingExposure, 0.5 + 0.35 * nightF);
   clearTimeout(envTimer);
   envTimer = setTimeout(() => {
-    if (photoActive && photo) { photo.resetPause(); photo.lightsChanged(); return; }
     envRT?.dispose(); envRT = pmrem.fromScene(skyScene, 0, 0.1, 2000); scene.environment = envRT.texture;
   }, 60);
 }
@@ -180,10 +184,11 @@ function rebuild() {
   Object.entries(S.finish).sort((a, b) => (a[0].startsWith('all') ? -1 : 0) - (b[0].startsWith('all') ? -1 : 0))
     .forEach(([k, id]) => { const [t, slot] = k.split(':'); if (FINISHES[slot] && (t === 'all' || model.buildings[+t])) finishes.set(t, slot, id); });
   buildInteriorNow();
+  garden?.dispose(); if (garden) scene.remove(garden.group);
+  garden = buildGarden(spec, model); scene.add(garden.group); garden.setNight(nightF);
   applyCut();
   buildLayers();
   applyMode();
-  if (photoActive && photo) { photo.resetPause(); photo.rebuild(); }
 }
 function buildInteriorNow() {
   interior?.dispose();
@@ -204,6 +209,8 @@ function applyMode() {
   const md = mode();
   const night0 = md.time === 'night', gold = md.time === 'golden';
   if (gold) $('#time').value = findTime(7);
+  if (md.time === 'sunset') $('#time').value = findTime(1.2);
+  if (md.time === 'bluehour') $('#time').value = Math.min(1380, findTime(0) + 20);
   if (night0) $('#time').value = findTime(-9);
   scene.overrideMaterial = md.clay ? clayMat : null;
   renderPass.overrideMaterial = md.clay ? clayMat : null;
@@ -211,29 +218,6 @@ function applyMode() {
   scene.background = md.clay ? new THREE.Color('#e9e7e2') : null;
   $('#rNote').textContent = md.note;
   updateSun();
-  setPhoto(!!md.pt);
-}
-async function setPhoto(on) {
-  if (on === photoActive) return;
-  photoActive = on;
-  const st = $('#ptStatus');
-  if (!on) { photo?.stop(); st.hidden = true; return; }
-  st.hidden = false; st.textContent = '포토 렌더 엔진 불러오는 중…';
-  try {
-    if (!photo) {
-      const { createPhotoRenderer } = await import('./photo.js');
-      photo = await createPhotoRenderer({
-        renderer, scene, camera, skyScene, center, sun,
-        hideDuring: () => [sky, marker, boundary?.group].filter(Boolean),
-        onStatus: (t) => { st.textContent = t; st.hidden = !t; },
-      });
-    }
-    if (photoActive) await photo.start();
-  } catch (e) {
-    console.error(e);
-    st.textContent = '이 기기에서는 포토 렌더를 쓸 수 없어요: ' + e.message;
-    photoActive = false;
-  }
 }
 
 // ---------- 대지 경계: 빛의 벽 ----------
@@ -306,8 +290,10 @@ function updateBoundary(t) {
   boundary.beams.children.forEach((b) => { b.scale.set(1 + d * 0.004, H * 2.2, 1 + d * 0.004); });
   const ph = (t * 0.35) % 1; // 스캔 띠: 아래 → 위
   boundary.scan.position.y = ph * H * 0.9;
-  boundary.scan.material.opacity = 0.55 * (1 - ph);
-  boundary.mats[0].opacity = 0.85 + 0.15 * Math.sin(t * 2.2); // 숨쉬기
+  // 가까이 오면 은은하게 (정원 안에서 시야를 가리지 않도록)
+  const fade = Math.min(1, Math.max(0.12, (d - 18) / 60));
+  boundary.scan.material.opacity = 0.55 * (1 - ph) * fade;
+  boundary.mats.forEach((m, i) => { m.userData.base ??= m.opacity; m.opacity = (i === 0 ? 0.85 + 0.15 * Math.sin(t * 2.2) : m.userData.base) * fade; });
 }
 
 // ---------- 상태 저장 ----------
@@ -392,7 +378,7 @@ function buildUI() {
     const box = def.interior ? $('#intSlots') : $('#extSlots'), tSel = def.interior ? '#iTarget' : '#dTarget';
     (def.interior ? ui.int : ui.ext)[k] = makeSelect(box, def.label, def.options, (id) => {
       const t = $(tSel).value;
-      setStore(S.finish, t, k, id); finishes.set(t, k, id); markCustom(); saveHash(); if (photoActive) { photo.resetPause(); photo.materialsChanged(); }
+      setStore(S.finish, t, k, id); finishes.set(t, k, id); markCustom(); saveHash();
     });
   }
   $('#resetAll').onclick = () => applyTheme('plan');
@@ -400,14 +386,14 @@ function buildUI() {
   // 인테리어 탭
   $('#iStyle').innerHTML = Object.entries(INTERIOR_STYLES).map(([id, s]) => `<option value="${id}">${s.name}</option>`).join('');
   $('#iStyle').onchange = (e) => { S.istyle = e.target.value; markCustom(); busy(() => { buildInteriorNow(); saveHash(); }); };
-  $('#iShow').onchange = (e) => { S.furniture = e.target.checked; interior.setVisible(S.furniture); saveHash(); if (photoActive) { photo.resetPause(); photo.rebuild(); } };
+  $('#iShow').onchange = (e) => { S.furniture = e.target.checked; interior.setVisible(S.furniture); saveHash(); };
   $('#rooms').onchange = (e) => {
     const r = interior.rooms[+e.target.value];
     if (!r) return;
     const { eye, tgt } = roomView(r);
     goView({ eye, target: tgt, fov: 74 });
   };
-  $('#cutaway').onchange = (e) => { S.cut = e.target.value; applyCut(); saveHash(); if (photoActive) { photo.resetPause(); photo.rebuild(); } };
+  $('#cutaway').onchange = (e) => { S.cut = e.target.value; applyCut(); saveHash(); };
 
   // 렌더 탭
   $('#rMode').innerHTML = optsHtml(RENDER_MODES);
@@ -474,14 +460,9 @@ function buildLayers() {
 function toast(t) { $('#toast').textContent = t; $('#toast').hidden = false; setTimeout(() => { $('#toast').hidden = true; }, 4000); }
 
 function render() {
-  if (photoActive && photo) photo.render();
-  else if (mode().post) composer.render(); else renderer.render(scene, camera);
+  if (mode().post) composer.render(); else renderer.render(scene, camera);
 }
 function screenshot() {
-  if (photoActive) {
-    canvas.toBlob((blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${pid}-photo-${Math.floor(photo?.samples || 0)}spp.png`; a.click(); });
-    return;
-  }
   const pr = renderer.getPixelRatio();
   renderer.setPixelRatio(Math.max(2, pr)); resize();
   render();
@@ -508,6 +489,66 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
+
+// ---------- 첫 화면 (히어로) ----------
+let heroTimer = null, heroIdx = 0;
+function setupHero(views) {
+  const H = spec.hero || {}, gal = spec.gallery || [];
+  if (!gal.length) { $('#hero').classList.add('out'); return; }
+  $('#hBrand').textContent = H.title || spec.name; $('#hAddr').textContent = spec.location?.address || '';
+  $('#hTitle').textContent = H.title || spec.name; $('#hKicker').textContent = H.kicker || '';
+  $('#hText').textContent = H.text || ''; $('#hLoc').textContent = spec.location?.address || '';
+  $('#hStats').innerHTML = (H.stats || []).map(([v, u, l]) => `<div><b>${v}</b><sup>${u}</sup><span>${l}</span></div>`).join('');
+  $('#slides').innerHTML = gal.map((g) => `<img src="${new URL(g.src, base).href}" alt="${g.title}">`).join('');
+  $('#hDots').innerHTML = gal.map((_, i) => `<button aria-label="${i + 1}"></button>`).join('');
+  $('#hNav').innerHTML = '<button data-a="photos" class="on">사진</button><button data-a="3d">3D 둘러보기</button><button data-a="map">지도</button>';
+  const imgs = [...document.querySelectorAll('#slides img')], dots = [...document.querySelectorAll('#hDots button')];
+  const show = (i) => {
+    heroIdx = (i + gal.length) % gal.length;
+    imgs.forEach((im, k) => im.classList.toggle('on', k === heroIdx));
+    dots.forEach((d, k) => d.classList.toggle('on', k === heroIdx));
+    $('#hCaption').textContent = gal[heroIdx].title;
+  };
+  const play = () => { clearInterval(heroTimer); heroTimer = setInterval(() => show(heroIdx + 1), 6000); };
+  dots.forEach((d, i) => { d.onclick = () => { show(i); play(); }; });
+  show(0); play();
+  const enter = () => {
+    clearInterval(heroTimer);
+    $('#hero').classList.add('out');
+    const g = gal[heroIdx];
+    if (g.mode) { S.mode = g.mode; $('#rMode').value = g.mode; applyMode(); }
+    const v = views.find((x) => x.name === g.view) || views[0];
+    goView(v);
+    $('#hint').hidden = false; setTimeout(() => { $('#hint').hidden = true; }, 6000);
+  };
+  $('#enter3d').onclick = enter;
+  $('#hNav').onclick = (e) => {
+    const a = e.target.dataset.a;
+    if (a === '3d') enter();
+    if (a === 'map') window.open($('#map').href, '_blank');
+  };
+  $('#openHero').onclick = () => { $('#hero').classList.remove('out'); play(); };
+  if (/s=/.test(location.hash)) { $('#hero').classList.add('out'); clearInterval(heroTimer); } // 공유 링크로 들어오면 바로 3D
+}
+
+// ---------- 동 클릭 → 지붕 열기/닫기 ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downAt = null;
+canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6 || !model) return;
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(model.buildings.map((b) => b.group), true)[0];
+  if (!hit) return;
+  const b = model.buildings.find((x) => { let o = hit.object; while (o) { if (o === x.group) return true; o = o.parent; } return false; });
+  if (!b) return;
+  b.open = !b.open;
+  if (b.roof) b.roof.visible = !b.open;
+  b.group.traverse((o) => { if (o.userData.role === 'roof') o.visible = !b.open; });
+  toast(`${b.name} 지붕 ${b.open ? '열림 — 다시 클릭하면 닫혀요' : '닫힘'}`);
+});
 
 // ---------- 카메라 한계: 땅속으로 들어가거나 땅 밑에서 올려다보지 않게 ----------
 const EYE_MIN = 1.2;      // 지면 위 최소 눈높이 (m)
@@ -563,6 +604,7 @@ async function init() {
   }
 
   const views = buildUI();
+  setupHero(views);
   rebuild();
   boundary = buildBoundary();
   refreshSelects();
@@ -591,7 +633,7 @@ async function init() {
     updateBoundary(clock.elapsedTime);
     render();
   });
-  window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE, photo });
+  window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE });
   window.__api = { applyTheme, setMode: (m) => { S.mode = m; applyMode(); }, rooms: () => interior.rooms.map((r) => r.name),
     goRoom: (i) => { const { eye, tgt } = roomView(interior.rooms[i]); goView({ eye, target: tgt, fov: 74 }, false); },
     setCut: (c) => { S.cut = c; applyCut(); }, setTime: (m) => { $('#time').value = m; updateSun(); } };

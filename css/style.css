@@ -70,3 +70,35 @@ select.wide { max-width: none; width: 100%; }
 #busy { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 12px; z-index: 6; }
 
 #ptStatus { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,22,24,.82); color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 12px; z-index: 4; pointer-events: none; }
+
+/* ---------- 히어로 (첫 화면) ---------- */
+#hero { position: fixed; inset: 0; z-index: 8; color: #fff; overflow: hidden; background: #111; transition: opacity .7s ease, visibility .7s; font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif; }
+#hero.out { opacity: 0; visibility: hidden; }
+#hero .slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.6s ease, transform 9s linear; }
+#hero .slides img.on { opacity: 1; transform: scale(1); }
+#hero .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 45%, rgba(0,0,0,.72) 100%); }
+.heroTop { position: absolute; top: 28px; left: 5vw; right: 5vw; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.brand { display: flex; flex-direction: column; line-height: 1.2; letter-spacing: .06em; font-size: 12px; text-transform: uppercase; }
+.brand b { font-size: 13px; }
+.pill { display: flex; gap: 4px; background: rgba(15,15,15,.55); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 5px; }
+.pill button { background: transparent; border: 0; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .08em; padding: 8px 16px; border-radius: 999px; }
+.pill button.on, .pill button:hover { background: rgba(255,255,255,.16); }
+.heroBody { position: absolute; left: 5vw; right: 5vw; bottom: 6vh; max-width: 880px; }
+.kicker { font-size: 12px; letter-spacing: .14em; font-weight: 600; opacity: .85; margin: 0 0 10px; text-transform: uppercase; }
+#hTitle { font-size: clamp(40px, 7vw, 84px); line-height: 1; margin: 0 0 18px; letter-spacing: -0.02em; font-weight: 700; }
+.lede { font-size: clamp(14px, 1.4vw, 17px); line-height: 1.6; max-width: 640px; opacity: .92; margin: 0 0 22px; }
+.ctaRow { display: flex; align-items: center; gap: 22px; margin-bottom: 26px; flex-wrap: wrap; }
+.cta { background: #fff; color: #111; border: 0; border-radius: 999px; padding: 14px 26px; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.cta:hover { background: #f1ede4; }
+.loc { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em; }
+.loc i { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.4); border-radius: 50%; display: grid; place-items: center; font-style: normal; }
+.stats { display: flex; gap: clamp(24px, 8vw, 120px); border-top: 1px solid rgba(255,255,255,.25); padding-top: 16px; }
+.stats div b { font-size: clamp(24px, 3vw, 34px); font-weight: 500; }
+.stats div sup { font-size: 12px; margin-left: 3px; }
+.stats div span { display: block; font-size: 12px; opacity: .7; margin-top: 2px; }
+.caption { position: absolute; right: 5vw; bottom: 6vh; font-size: 12px; letter-spacing: .08em; opacity: .85; }
+.dots { position: absolute; right: 5vw; bottom: calc(6vh + 26px); display: flex; gap: 6px; }
+.dots button { width: 22px; height: 3px; border: 0; padding: 0; border-radius: 2px; background: rgba(255,255,255,.35); }
+.dots button.on { background: #fff; }
+#hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,22,24,.8); color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 12px; z-index: 4; pointer-events: none; }
+@media (max-width: 720px) { .pill { display: none; } .caption, .dots { display: none; } .heroBody { bottom: 4vh; } }

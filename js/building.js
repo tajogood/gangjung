@@ -113,6 +113,12 @@ export function proceduralTexture(kind, color = '#cccccc') {
       g.fillStyle = shade(0.9 + Math.random() * 0.2); g.fillRect(i * 32 + 2, 0, 22, 512);
       g.fillStyle = shade(0.35); g.fillRect(i * 32 + 24, 0, 8, 512);
     }
+  } else if (kind === 'grass') {
+    for (let i = 0; i < 26000; i++) {
+      const x = Math.random() * 512, y = Math.random() * 512;
+      g.strokeStyle = shade(0.7 + Math.random() * 0.55);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 3, y - 3 - Math.random() * 5); g.stroke();
+    }
   } else if (kind === 'herringbone') {
     g.fillStyle = shade(0.6); g.fillRect(0, 0, 512, 512);
     const bw = 32, bl = 128;

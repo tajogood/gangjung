@@ -227,7 +227,7 @@ spec = {
     "door":  {"color": "#3b3e42", "roughness": 0.5},
     "deck":  {"color": "#a07a55", "pattern": "wood", "tile": 1.2, "roughness": 0.8},
     "ground": {"color": "#6f7d50", "roughness": 1},
-    "lot":   {"color": "#86945c", "roughness": 1},
+    "lot":   {"color": "#6f8f45", "pattern": "grass", "tile": 2.5, "roughness": 1},
     "paving": {"color": "#b9b6ae", "pattern": "concrete", "tile": 3},
     "tree":  {"color": "#3f5a2e", "roughness": 1},
   },
@@ -249,7 +249,36 @@ def view(name, b, eye, tgt, fov=50):
     return {"name": name, "eye": f2s(b, eye[0], eye[1]) + [eye[2]], "target": f2s(b, tgt[0], tgt[1]) + [tgt[2]], "fov": fov}
 centers = [f2s(A, 5.9, 2.35), f2s(B, 9, 3.45), f2s(C, 5.5, 3.75), f2s(Wn, 2.35, 4.1)]
 spec["site"]["trees"] = []   # 마당 안 조경수는 시야를 가려 제거 (요청)
+# ---------------- 정원: 제주 돌담 + 디딤돌 길 ----------------
+# 돌담: 대지 경계를 따라 쌓되 남측 주차 진입부(P12-P13 변)는 비움
+lot_open = [site(*p) for p in lot_px[12:] + lot_px[:12]]   # P13 → … → P12
+def lot_point(px): return site(*px)
+park_c = site(785, 805)
+def bpt(b, x, y): return f2s(b, x, y)
+paths = [
+  [park_c, site(800, 700), bpt(A, 1.8, -1.2)],                                  # 주차장 → A동 데크
+  [park_c, site(900, 720), site(1050, 640), bpt(B, 10.95, -1.4)],                # 주차장 → B동 현관
+  [bpt(B, 13.5, -1.4), site(1330, 470), bpt(C, 10.3, -1.4)],                     # B동 → C동 현관
+  [bpt(C, 2.0, -1.2), bpt(Wn, 4.9, 7.4)],                                        # C동 데크 → 별채
+]
+spec["hero"] = {
+  "title": "강정 2877-1",
+  "kicker": "제주 서귀포 · 근린생활시설과 단독주택 3개 동",
+  "text": "강정천 옆, 바다를 앞에 두고 한라산을 등진 대지. 하얀 세 동이 돌담 안 정원을 둘러쌉니다. 3D로 들어가 동을 클릭하면 지붕이 열리고 안이 보여요.",
+  "stats": [["1,969", "㎡", "대지 면적"], ["3", "개 동", "A · B · C동"], ["470.20", "㎡", "연면적"]],
+}
+spec["gallery"] = [
+  {"src": "gallery/sunset-sea.jpg", "title": "선셋 · 바다 전망", "view": "드론 뷰", "mode": "sunset"},
+  {"src": "gallery/sunset-aerial.jpg", "title": "선셋 · 남쪽 전경", "view": "드론 뷰", "mode": "sunset"},
+  {"src": "gallery/golden.jpg", "title": "골든아워", "view": "드론 뷰", "mode": "golden"},
+  {"src": "gallery/afternoon.jpg", "title": "오후", "view": "드론 뷰", "mode": "photo"},
+  {"src": "gallery/terrace.jpg", "title": "2층 테라스", "view": "C동 데크·별채", "mode": "golden"},
+]
+spec["garden"] = {"wall": {"path": [[round(x, 2), round(y, 2)] for x, y in lot_open], "height": 1.1},
+                  "paths": [[[round(x, 2), round(y, 2)] for x, y in pth] for pth in paths], "seed": 7}
+
 spec["views"] = [
+    {"name": "드론 뷰", "en": True, "eye": [88, -72, 40], "target": [-6, 8, 2], "fov": 42},
     {"name": "대지 주변 조감", "en": True, "eye": [-170, -270, 150], "target": [0, 0, 0], "fov": 45},
     {"name": "한라산 조망", "en": True, "eye": [-55, -105, 2.5], "target": [420, 1800, 70], "fov": 38},
     {"name": "지적도 비교 (위)", "en": True, "eye": [4.0, -16.0, 300], "target": [4.0, -15.99, 0], "fov": 40},
