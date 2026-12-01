@@ -34,7 +34,10 @@
   <div class="caption" id="hCaption"></div>
   <div class="dots" id="hDots"></div>
 </section>
-<div id="hint" hidden>동을 클릭하면 지붕이 열려요</div>
+<div id="roomCards" hidden></div>
+<div id="focusBar" hidden><b id="fbName"></b><div id="fbFloors" class="seg"></div><button id="fbClose" title="전체 보기로">✕</button></div>
+<div id="roomBox" hidden><div class="rbPanel"><div id="rbImg"></div><div class="rbFoot"><div><b id="rbTitle"></b><span id="rbSize"></span></div><button id="rbGo" class="cta">3D로 이 방 들어가기</button><button id="rbClose" aria-label="닫기">✕</button></div></div></div>
+<div id="hint" hidden>동을 클릭하면 가운데로 확대되고, 1층·2층 내부를 볼 수 있어요</div>
 
 <header class="bar">
   <a href="./?list" class="back" title="프로젝트 목록">←</a>
@@ -92,9 +95,9 @@
       <select id="rooms" class="wide"><option value="">방을 고르세요</option></select>
       <label class="row"><span>투시</span>
         <select id="cutaway">
-          <option value="none">전체 보기</option>
-          <option value="roof">지붕 숨기기</option>
-          <option value="ground">1층만 보기</option>
+          <option value="none">외관 (지붕 있음)</option>
+          <option value="roof">내부 · 2층까지 (지붕 없이)</option>
+          <option value="ground">내부 · 1층만</option>
         </select>
       </label>
     </section>

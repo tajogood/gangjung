@@ -558,7 +558,7 @@ function buildOne(b, mats, defaults) {
       if (e.role) m.userData.role = e.role;
       fg.add(m);
       if (e.role === 'roof' && e.type === 'extrude') { // 옥상 슬래브 밑 천장
-        const cl = extrudePlan(e.outline, (e.z ?? 0) - 0.008, 0.006, mats.ceiling); cl.castShadow = false; fg.add(cl);
+        const cl = extrudePlan(e.outline, (e.z ?? 0) - 0.008, 0.006, mats.ceiling); cl.castShadow = false; cl.userData.role = 'roof'; fg.add(cl);
       }
     });
     group.add(fg);

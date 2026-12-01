@@ -67,6 +67,15 @@ gtao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.2, thickness: 2.0, sc
 gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
 gtao.blendIntensity = 1.0;
 composer.addPass(gtao);
+// 빛 효과(가산 혼합) 메시는 AO 계산에서 빼야 검게 뭉개지지 않음
+let noAO = null;
+const gtaoRender = gtao.render.bind(gtao);
+gtao.render = (...a) => {
+  if (!noAO) { noAO = []; scene.traverse((o) => { if (o.isMesh || o.isLine) { const m = o.material; if (m && !Array.isArray(m) && m.blending === THREE.AdditiveBlending) noAO.push(o); } }); }
+  const prev = noAO.map((o) => o.visible); noAO.forEach((o) => { o.visible = false; });
+  gtaoRender(...a);
+  noAO.forEach((o, i) => { o.visible = prev[i]; });
+};
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.12, 0.5, 0.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -196,6 +205,8 @@ function buildInteriorNow() {
   interior.setVisible(S.furniture);
   const rs = $('#rooms');
   rs.innerHTML = '<option value="">방을 고르세요</option>' + interior.rooms.map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
+  buildRoomCards(); noAO = null;
+  if (focused) focused = model.buildings.find((b) => b.name === focused.name) || null;
   updateSun();
 }
 function applyCut() {
@@ -234,6 +245,7 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
 function buildBoundary() {
+  noAO = null;
   const out = spec.site?.outline;
   if (!out?.length) return null;
   const pts = out.map(([x, y]) => planToWorld(x, y, 0));
@@ -393,7 +405,11 @@ function buildUI() {
     const { eye, tgt } = roomView(r);
     goView({ eye, target: tgt, fov: 74 });
   };
-  $('#cutaway').onchange = (e) => { S.cut = e.target.value; applyCut(); saveHash(); };
+  $('#cutaway').onchange = (e) => setCutMode(e.target.value);
+  $('#fbFloors').onclick = (e) => { const c = e.target.dataset.c; if (c) setCutMode(c); };
+  $('#fbClose').onclick = () => { focused = null; showFocusBar(); setCutMode('none'); goView(spec.views?.[0] || views[0]); };
+  $('#rbClose').onclick = () => { $('#roomBox').hidden = true; };
+  $('#roomBox').onclick = (e) => { if (e.target.id === 'roomBox') $('#roomBox').hidden = true; };
 
   // 렌더 탭
   $('#rMode').innerHTML = optsHtml(RENDER_MODES);
@@ -531,24 +547,98 @@ function setupHero(views) {
   if (/s=/.test(location.hash)) { $('#hero').classList.add('out'); clearInterval(heroTimer); } // 공유 링크로 들어오면 바로 3D
 }
 
-// ---------- 동 클릭 → 지붕 열기/닫기 ----------
+// ---------- 동 클릭 → 가운데로 확대 + 층별 내부 보기 ----------
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-let downAt = null;
+let downAt = null, focused = null;
+const shown = (o) => { while (o) { if (!o.visible) return false; o = o.parent; } return true; };
+const ownerOf = (obj) => model.buildings.find((x) => { let o = obj; while (o) { if (o === x.group) return true; o = o.parent; } return false; });
 canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6 || !model) return;
   const r = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(model.buildings.map((b) => b.group), true)[0];
-  if (!hit) return;
-  const b = model.buildings.find((x) => { let o = hit.object; while (o) { if (o === x.group) return true; o = o.parent; } return false; });
-  if (!b) return;
-  b.open = !b.open;
-  if (b.roof) b.roof.visible = !b.open;
-  b.group.traverse((o) => { if (o.userData.role === 'roof') o.visible = !b.open; });
-  toast(`${b.name} 지붕 ${b.open ? '열림 — 다시 클릭하면 닫혀요' : '닫힘'}`);
+  const hit = ray.intersectObjects(model.buildings.map((b) => b.group), true).find((h) => shown(h.object));
+  const b = hit && ownerOf(hit.object);
+  if (b) focusBuilding(b);
 });
+
+function focusBuilding(b, animate = true) {
+  focused = b;
+  const box = new THREE.Box3().setFromObject(b.group);
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const rad = Math.max(sz.x, sz.z, sz.y * 1.4) * 0.5 * 1.15;
+  const inside = S.cut !== 'none';
+  if (inside) c.y = b.group.position.y + (S.cut === 'ground' || b.floors.length < 2 ? 0.5 : b.floors[1].position.y + 0.5);
+  // 지금 보던 방향은 유지하고, 내부 보기면 더 위에서 내려다보도록
+  const dir = camera.position.clone().sub(controls.target); dir.y = 0;
+  if (dir.lengthSq() < 1e-6) dir.set(1, 0, 1);
+  dir.normalize();
+  const elev = THREE.MathUtils.degToRad(inside ? 58 : 32);
+  const fov = 45, aspect = Math.min(camera.aspect, 1.6);
+  const dist = rad / Math.sin(THREE.MathUtils.degToRad(fov / 2)) / Math.min(1, aspect) * 1.05;
+  const eye = c.clone().addScaledVector(dir, Math.cos(elev) * dist); eye.y = c.y + Math.sin(elev) * dist;
+  goView({ eye, target: c, fov }, animate);
+  showFocusBar();
+}
+
+function showFocusBar() {
+  const bar = $('#focusBar');
+  if (!focused) { bar.hidden = true; return; }
+  bar.hidden = false;
+  $('#fbName').textContent = focused.name;
+  const two = focused.floors.length > 1;
+  $('#fbFloors').innerHTML = [['none', '외관'], ['ground', two ? '1층 내부' : '내부'], ...(two ? [['roof', '2층 내부']] : [])]
+    .map(([v, t]) => `<button data-c="${v}" class="${(S.cut === v || (!two && v === 'ground' && S.cut === 'roof')) ? 'on' : ''}">${t}</button>`).join('');
+}
+function setCutMode(c) {
+  S.cut = c; $('#cutaway').value = c; applyCut(); saveHash();
+  if (focused) focusBuilding(focused); else showFocusBar();
+}
+
+// ---------- 방 사진 카드 ----------
+const cardBox = () => $('#roomCards');
+let cards = [];
+function buildRoomCards() {
+  cardBox().innerHTML = '';
+  cards = interior.rooms.map((r, i) => {
+    const el = document.createElement('button');
+    el.className = 'rcard' + (r.photo ? '' : ' empty');
+    el.innerHTML = (r.photo ? `<img src="${new URL(r.photo, base).href}" alt="" loading="lazy">` : '<i>사진 준비 중</i>')
+      + `<span>${r.name.replace(r.building, '').trim() || r.name}</span>`;
+    el.onclick = () => openRoom(i);
+    cardBox().appendChild(el);
+    return { el, r, p: new THREE.Vector3() };
+  });
+}
+function updateRoomCards() {
+  const on = focused && S.cut !== 'none';
+  cardBox().hidden = !on;
+  if (!on) return;
+  const two = focused.floors.length > 1;
+  const fl = S.cut === 'ground' || !two ? 0 : 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  cards.forEach((c) => {
+    const vis = c.r.building === focused.name && c.r.floor === fl;
+    if (vis) { c.r.group.getWorldPosition(c.p); c.p.y += 1.4; c.p.project(camera); }
+    const ok = vis && c.p.z < 1 && Math.abs(c.p.x) < 1.1 && Math.abs(c.p.y) < 1.1;
+    c.el.style.display = ok ? '' : 'none';
+    if (ok) c.el.style.transform = `translate(${(c.p.x * 0.5 + 0.5) * w}px, ${(-c.p.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
+  });
+}
+function openRoom(i) {
+  const r = interior.rooms[i];
+  $('#rbTitle').textContent = r.name;
+  $('#rbSize').textContent = `${r.W.toFixed(1)} × ${r.D.toFixed(1)} m · 천장 ${r.H.toFixed(1)} m`;
+  $('#rbImg').innerHTML = r.photo ? `<img src="${new URL(r.photo, base).href}" alt="${r.name}">` : '<div class="noimg">이 방의 실사 사진은 아직 없어요.<br>3D로 들어가서 둘러볼 수 있어요.</div>';
+  $('#rbGo').onclick = () => {
+    $('#roomBox').hidden = true;
+    const { eye, tgt } = roomView(r);
+    goView({ eye, target: tgt, fov: 74 });
+  };
+  $('#roomBox').hidden = false;
+}
+
 
 // ---------- 카메라 한계: 땅속으로 들어가거나 땅 밑에서 올려다보지 않게 ----------
 const EYE_MIN = 1.2;      // 지면 위 최소 눈높이 (m)
@@ -625,6 +715,7 @@ async function init() {
       land.update(dt);
       scene.fog.density = (spec.landscape.haze ?? 5.5e-5) * (mode().weather === 'overcast' ? 2.2 : 1) * 2500 / (2500 + Math.max(0, camera.position.y) * 4);
     }
+    updateRoomCards();
     if (marker) {
       const dm = camera.position.distanceTo(center), s = dm * 0.03;
       marker.visible = dm > 1500; marker.scale.setScalar(s);
@@ -636,7 +727,7 @@ async function init() {
   window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE });
   window.__api = { applyTheme, setMode: (m) => { S.mode = m; applyMode(); }, rooms: () => interior.rooms.map((r) => r.name),
     goRoom: (i) => { const { eye, tgt } = roomView(interior.rooms[i]); goView({ eye, target: tgt, fov: 74 }, false); },
-    setCut: (c) => { S.cut = c; applyCut(); }, setTime: (m) => { $('#time').value = m; updateSun(); } };
+    setCut: (c) => setCutMode(c), focus: (n) => focusBuilding(model.buildings.find((b) => b.name === n)), setTime: (m) => { $('#time').value = m; updateSun(); } };
   window.__ready = true;
 }
 init().catch((e) => { console.error(e); $('#loading').textContent = '불러오기 실패: ' + e.message; });

@@ -417,7 +417,16 @@ spec["references"] = [
   {"src": "context/map-satellite.jpg", "title": "위치 (위성)", "view": "섬 전체"},
   {"src": "context/map.jpg", "title": "위치 (지도)", "view": "섬 전체"},
 ] + spec["references"]
-out = os.path.join(os.path.dirname(__file__), "..", "projects", "gangjeong-2877-1", "building.json")
+# 방마다 코드(R01…)를 붙이고, rooms/R01.jpg 같은 실사 사진이 있으면 연결
+_proj = os.path.join(os.path.dirname(__file__), "..", "projects", "gangjeong-2877-1")
+_n = 0
+for _b in spec["buildings"]:
+    for _r in _b.get("rooms", []):
+        _n += 1; _r["code"] = "R%02d" % _n
+        for _ext in ("jpg", "jpeg", "png", "webp"):
+            if os.path.exists(os.path.join(_proj, "rooms", f"{_r['code']}.{_ext}")):
+                _r["photo"] = f"rooms/{_r['code']}.{_ext}"; break
+out = os.path.join(_proj, "building.json")
 json.dump(spec, open(out, "w"), ensure_ascii=False, indent=1)
 print("lot area m2 =", round(area, 1), "(공부상 1969)")
 print("A", A["position"], "B", B["position"], "C", C["position"], "Wing", Wn["position"], Wn["rotation"])
