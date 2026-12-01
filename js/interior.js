@@ -351,7 +351,7 @@ export function buildInterior(model, styleId, version = 'v1', baseUrl = location
       if (r.type !== 'deck') {
         const L = new THREE.PointLight(0xffd6a0, 0, Math.max(W, D) * 2.2, 1.6);
         L.position.set(0, H - 0.35, 0);
-        L.userData.power = 6 + W * D * 0.9;
+        L.userData.power = 2.5 + W * D * 0.3;
         L.visible = false;
         g.add(L);
         lights.push(L);

@@ -148,8 +148,9 @@ function updateSun() {
   nightF = md.clay ? 0 : smoothT(0.09, -0.07, altitude);
   interior?.setNight(nightF > 0.25);
   garden?.setNight(nightF);
-  bloom.strength = 0.12 + 0.45 * nightF;
-  bloom.threshold = 0.92 - 0.3 * nightF;
+  // 블룸은 조명·불빛만 빛나게 (흰 벽까지 번지지 않도록 문턱을 높게)
+  bloom.strength = 0.1 + 0.25 * nightF;
+  bloom.threshold = 0.95 - 0.08 * nightF;
   if (!md.clay && nightF > 0.2) renderer.toneMappingExposure = Math.max(renderer.toneMappingExposure, 0.5 + 0.35 * nightF);
   clearTimeout(envTimer);
   envTimer = setTimeout(() => {
@@ -670,6 +671,7 @@ function updateRoomCards() {
   });
 }
 // ---------- 걸어서 보기 ----------
+let walkPrev = null;
 function startWalk() {
   if (!walker) return;
   let start = null, facing = null;
@@ -684,12 +686,17 @@ function startWalk() {
   } else start = center.clone();
   S.cut = 'none'; $('#cutaway').value = 'none'; applyCut();
   controls.enabled = false;
+  // 해 질 녘·밤이면 실내가 어둡고 번져 보이므로, 걷는 동안은 낮 실사 모드로 (나가면 되돌림)
+  walkPrev = { mode: S.mode, time: $('#time').value };
+  if (['sunset', 'bluehour', 'night', 'standard'].includes(S.mode)) { S.mode = 'photo'; $('#rMode').value = 'photo'; applyMode(); $('#time').value = 14 * 60; updateSun(); }
   walker.enter(start, facing);
   $('#walkHud').hidden = false;
   toast('WASD·방향키로 이동, 드래그로 둘러보기 · Shift 달리기 · V 1인칭 · Esc 나가기');
 }
 function exitWalk(p) {
   $('#walkHud').hidden = true;
+  if (walkPrev && walkPrev.mode !== S.mode) { S.mode = walkPrev.mode; $('#rMode').value = S.mode; applyMode(); $('#time').value = walkPrev.time; updateSun(); }
+  walkPrev = null;
   controls.enabled = true;
   controls.target.copy(p).add(new THREE.Vector3(0, 1.2, 0));
   camera.fov = 45; camera.updateProjectionMatrix();

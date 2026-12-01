@@ -40,16 +40,29 @@ export function createWalker({ scene, camera, canvas, model, interior, land, onE
   const keys = new Set(); const joy = { x: 0, y: 0 };
   const ray = new THREE.Raycaster();
   // 충돌 대상: 건물(지나갈 수 있는 문·창 제외) + 가구. 바닥 찾기: 건물 전체(가구 제외)
-  let solids = [], grounds = [], camBlock = [];
+  let solids = [], grounds = [], camBlock = [], furnBoxes = [];
   function collect() {
-    solids = []; grounds = []; camBlock = [];
+    solids = []; grounds = []; camBlock = []; furnBoxes = [];
     const furn = new Set(); interior?.groups.forEach((g) => g.traverse((o) => furn.add(o)));
+    // 가구는 하나하나(소파·테이블·의자…)를 상자로 막음 (상판이 얇아도 통째로)
+    // 방이 비스듬히 놓인 동도 있어서, 상자는 방 기준 좌표로 저장하고 점을 방 좌표로 바꿔 검사
+    interior?.groups.forEach((g) => {
+      g.updateWorldMatrix(true, true);
+      const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), m = new THREE.Matrix4();
+      g.children.forEach((it) => {
+        if (it.isLight) return;
+        const b = new THREE.Box3();
+        it.traverse((o) => { if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); } });
+        if (b.isEmpty() || b.max.y - b.min.y < 0.2) return;
+        furnBoxes.push({ b, inv });
+      });
+    });
     model.root.traverse((o) => {
       if (!o.isMesh || o.userData.isProj || !o.geometry) return;
       const box = new THREE.Box3().setFromObject(o);
       const e = { o, box };
       const thin = box.max.y - box.min.y < 0.05;
-      if (furn.has(o)) { if (box.max.y - box.min.y > 0.25) solids.push(e); return; }
+      if (furn.has(o)) return;
       grounds.push(e);
       if (!o.userData.passable && !thin) solids.push(e);
       if (!o.userData.glass) camBlock.push(e);
@@ -67,7 +80,22 @@ export function createWalker({ scene, camera, canvas, model, interior, land, onE
     return gy;
   }
 
+  const _p = new THREE.Vector3();
+  const inFurn = (x, y, z) => furnBoxes.some(({ b, inv }) => {
+    _p.set(x, y, z).applyMatrix4(inv); // 방 바닥 기준
+    return b.min.y < _p.y + 1.5 && b.max.y > _p.y + 0.12 && _p.x > b.min.x - R && _p.x < b.max.x + R && _p.z > b.min.z - R && _p.z < b.max.z + R;
+  });
+  const hitsFurn = (x, z) => inFurn(x, pos.y, z);
   function moveWithCollision(delta) {
+    // 가구: 축별로 나눠 움직여서 막히면 옆으로 미끄러지기
+    const inside = hitsFurn(pos.x, pos.z); // 이미 겹쳐 있으면 빠져나올 수 있게
+    if (!inside) {
+      if (hitsFurn(pos.x + delta.x, pos.z + delta.z)) {
+        if (!hitsFurn(pos.x + delta.x, pos.z)) delta.z = 0;
+        else if (!hitsFurn(pos.x, pos.z + delta.z)) delta.x = 0;
+        else return;
+      }
+    }
     for (let iter = 0; iter < 2 && delta.lengthSq() > 1e-8; iter++) {
       const len = delta.length(), dir = delta.clone().normalize();
       const cand = near(solids, pos, len + R + 1).filter(visibleChain);
@@ -139,9 +167,22 @@ export function createWalker({ scene, camera, canvas, model, interior, land, onE
   });
   let boxes = [], lastRoom = null;
 
+  // 가구·벽과 겹치지 않는 빈자리 (시작점에서 나선형으로 찾기)
+  function freeSpot(p) {
+    const blocked = (x, y, z) => inFurn(x, y, z);
+    for (let r = 0; r < 4; r += 0.25) {
+      const n = r === 0 ? 1 : Math.ceil(r * 12);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
+        const y = groundAt(x, p.y + 1, z);
+        if (!blocked(x, y, z)) return new THREE.Vector3(x, y, z);
+      }
+    }
+    return p;
+  }
   function enter(start, facingYaw) {
     collect(); boxes = roomBoxes();
-    pos.copy(start); pos.y = groundAt(pos.x, pos.y + 1, pos.z);
+    pos.copy(freeSpot(start));
     yaw = facingYaw ?? yaw; pitch = -0.1; vy = 0;
     active = true; avatar.visible = !firstPerson; lastRoom = null; avatar.rotation.y = yaw; vel.set(0, 0, 0);
     document.body.classList.add('walking');
@@ -208,7 +249,7 @@ export function createWalker({ scene, camera, canvas, model, interior, land, onE
 
   return {
     enter, exit, update, setFirstPerson,
-    get active() { return active; },
+    get active() { return active; }, _dbg: () => ({ furn: furnBoxes.length, pos: pos.toArray(), hit: inFurn(pos.x, pos.y, pos.z) }),
     get firstPerson() { return firstPerson; },
     refresh(newInterior) { interior = newInterior; if (active) { collect(); boxes = roomBoxes(); } },
     dispose() { scene.remove(avatar); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); },
