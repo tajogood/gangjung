@@ -17,7 +17,7 @@ import { sunPosition, sunDirection } from './sun.js';
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const pid = params.get('p');
-if (!pid) location.href = './';
+if (!pid) location.href = './?list';
 const base = new URL(`projects/${pid}/`, location.href);
 const smoothT = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 

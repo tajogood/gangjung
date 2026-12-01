@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<style>body:not(.show) main{visibility:hidden}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>건축 3D 아카이브</title>
@@ -14,6 +15,11 @@
 </main>
 <script type="module">
   const list = await (await fetch('projects/index.json')).json();
+  // 기본: 첫 프로젝트 뷰어로 바로 이동 (목록은 ?list 로 볼 수 있음)
+  if (!new URLSearchParams(location.search).has('list') && list.length) {
+    location.replace(`viewer.html?p=${encodeURIComponent(list[0].id)}${location.hash}`);
+  }
+  document.body.classList.add('show');
   const el = document.getElementById('list');
   for (const p of list) {
     const a = document.createElement('a');
