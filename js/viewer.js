@@ -88,7 +88,7 @@ let garden = null, nightF = 0, proj = null;
 let spec, model = null, land = null, marker = null, finishes = null, interior = null;
 let bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
-const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'photo', furniture: true, cut: 'none', pv: 'v1', proj: false };
+const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'photo', furniture: true, cut: 'none', pv: 'v1', proj: false, sv: 2 };
 
 const RENDER_MODES = [
   { id: 'standard', name: '기본 (빠름)', note: '가장 가볍고 빠른 화면입니다.' },
@@ -320,7 +320,12 @@ function saveHash() {
 function loadHash() {
   const m = location.hash.match(/s=([^&]+)/);
   if (!m) return;
-  try { Object.assign(S, JSON.parse(decodeURIComponent(m[1]))); } catch (e) { console.warn(e); }
+  try {
+    const h = JSON.parse(decodeURIComponent(m[1]));
+    // 예전 링크(sv 없음)에 남은 인테리어 설정은 무시 → 새 '실사 사진 기반' 재질이 바로 보이게
+    if (!h.sv) { delete h.istyle; delete h.proj; delete h.theme; delete h.design; delete h.finish; }
+    Object.assign(S, h);
+  } catch (e) { console.warn(e); }
 }
 
 // ---------- UI ----------
