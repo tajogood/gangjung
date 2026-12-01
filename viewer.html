@@ -6,7 +6,8 @@
 <title>3D 뷰어</title>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
-{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/", "three/examples/jsm/": "./vendor/addons/",
+  "three-mesh-bvh": "./vendor/three-mesh-bvh.js", "three-gpu-pathtracer": "./vendor/three-gpu-pathtracer.js" } }
 </script>
 </head>
 <body class="viewer">
@@ -133,6 +134,7 @@
   </div>
 </div>
 <div id="busy" hidden>다시 짓는 중…</div>
+<div id="ptStatus" hidden></div>
 <div id="toast" hidden></div>
 <script type="module" src="js/viewer.js"></script>
 </body>

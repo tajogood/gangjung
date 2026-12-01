@@ -248,7 +248,7 @@ def f2s(b, x, y):
 def view(name, b, eye, tgt, fov=50):
     return {"name": name, "eye": f2s(b, eye[0], eye[1]) + [eye[2]], "target": f2s(b, tgt[0], tgt[1]) + [tgt[2]], "fov": fov}
 centers = [f2s(A, 5.9, 2.35), f2s(B, 9, 3.45), f2s(C, 5.5, 3.75), f2s(Wn, 2.35, 4.1)]
-spec["site"]["trees"] = [t for t in trees if min(math.hypot(t[0]-c[0], t[1]-c[1]) for c in centers) > 12]
+spec["site"]["trees"] = []   # 마당 안 조경수는 시야를 가려 제거 (요청)
 spec["views"] = [
     {"name": "대지 주변 조감", "en": True, "eye": [-170, -270, 150], "target": [0, 0, 0], "fov": 45},
     {"name": "한라산 조망", "en": True, "eye": [-55, -105, 2.5], "target": [420, 1800, 70], "fov": 38},

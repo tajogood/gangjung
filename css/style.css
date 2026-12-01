@@ -68,3 +68,5 @@ select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var
 select.wide { max-width: none; width: 100%; }
 #designSlots .row, #extSlots .row, #intSlots .row { gap: 8px; }
 #busy { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 12px; z-index: 6; }
+
+#ptStatus { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,22,24,.82); color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 12px; z-index: 4; pointer-events: none; }

@@ -34,8 +34,10 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.6; // 지상에서 산을 올려다보는 시점 허용
+controls.maxPolarAngle = Math.PI * 0.56; // 지상에서 산을 살짝 올려다보는 정도까지만
 controls.maxDistance = 80000;
+controls.minDistance = 0.8;
+controls.addEventListener('change', () => { if (photoActive && photo) { photo.resetPause(); photo.cameraChanged(); } });
 
 const sky = new Sky();
 sky.scale.setScalar(300000);
@@ -72,6 +74,7 @@ composer.addPass(new OutputPass());
 const clayMat = new THREE.MeshStandardMaterial({ color: '#f1efea', roughness: 0.92 });
 
 // ---------- 상태 ----------
+let photo = null, photoActive = false;
 let spec, model = null, land = null, marker = null, finishes = null, interior = null;
 let bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
@@ -79,6 +82,7 @@ const S = { boundary: true, bColor: 'cyan', theme: 'plan', design: {}, finish: {
 
 const RENDER_MODES = [
   { id: 'standard', name: '기본 (빠름)', note: '가장 가볍고 빠른 화면입니다.' },
+  { id: 'pathtrace', name: '★ 포토 렌더 (패스트레이싱)', pt: true, note: '빛이 실제로 튕기는 것을 계산하는 사진 같은 렌더입니다. 카메라를 멈추면 몇 초~수십 초에 걸쳐 점점 선명해져요. 그래픽 성능이 좋은 PC를 권장합니다. 다 되면 [이미지 저장]으로 받으세요.' },
   { id: 'photo', name: '실사 · 맑은 날', post: true, note: '앰비언트 오클루전(그늘 깊이)과 블룸을 켭니다. 사양에 따라 느려질 수 있어요.' },
   { id: 'golden', name: '실사 · 골든아워', post: true, time: 'golden', note: '해 질 녘 낮은 햇빛으로 시간을 옮깁니다.' },
   { id: 'overcast', name: '실사 · 흐린 날', post: true, weather: 'overcast', note: '그림자가 부드러운 확산광 조명입니다.' },
@@ -132,7 +136,10 @@ function updateSun() {
   bloom.strength = md.lights && night ? 0.55 : 0.12;
   bloom.threshold = md.lights && night ? 0.6 : 0.92;
   clearTimeout(envTimer);
-  envTimer = setTimeout(() => { envRT?.dispose(); envRT = pmrem.fromScene(skyScene, 0, 0.1, 2000); scene.environment = envRT.texture; }, 60);
+  envTimer = setTimeout(() => {
+    if (photoActive && photo) { photo.resetPause(); photo.lightsChanged(); return; }
+    envRT?.dispose(); envRT = pmrem.fromScene(skyScene, 0, 0.1, 2000); scene.environment = envRT.texture;
+  }, 60);
 }
 
 // ---------- 시점 ----------
@@ -176,6 +183,7 @@ function rebuild() {
   applyCut();
   buildLayers();
   applyMode();
+  if (photoActive && photo) { photo.resetPause(); photo.rebuild(); }
 }
 function buildInteriorNow() {
   interior?.dispose();
@@ -203,6 +211,29 @@ function applyMode() {
   scene.background = md.clay ? new THREE.Color('#e9e7e2') : null;
   $('#rNote').textContent = md.note;
   updateSun();
+  setPhoto(!!md.pt);
+}
+async function setPhoto(on) {
+  if (on === photoActive) return;
+  photoActive = on;
+  const st = $('#ptStatus');
+  if (!on) { photo?.stop(); st.hidden = true; return; }
+  st.hidden = false; st.textContent = '포토 렌더 엔진 불러오는 중…';
+  try {
+    if (!photo) {
+      const { createPhotoRenderer } = await import('./photo.js');
+      photo = await createPhotoRenderer({
+        renderer, scene, camera, skyScene, center, sun,
+        hideDuring: () => [sky, marker, boundary?.group].filter(Boolean),
+        onStatus: (t) => { st.textContent = t; st.hidden = !t; },
+      });
+    }
+    if (photoActive) await photo.start();
+  } catch (e) {
+    console.error(e);
+    st.textContent = '이 기기에서는 포토 렌더를 쓸 수 없어요: ' + e.message;
+    photoActive = false;
+  }
 }
 
 // ---------- 대지 경계: 빛의 벽 ----------
@@ -361,7 +392,7 @@ function buildUI() {
     const box = def.interior ? $('#intSlots') : $('#extSlots'), tSel = def.interior ? '#iTarget' : '#dTarget';
     (def.interior ? ui.int : ui.ext)[k] = makeSelect(box, def.label, def.options, (id) => {
       const t = $(tSel).value;
-      setStore(S.finish, t, k, id); finishes.set(t, k, id); markCustom(); saveHash();
+      setStore(S.finish, t, k, id); finishes.set(t, k, id); markCustom(); saveHash(); if (photoActive) { photo.resetPause(); photo.materialsChanged(); }
     });
   }
   $('#resetAll').onclick = () => applyTheme('plan');
@@ -369,14 +400,14 @@ function buildUI() {
   // 인테리어 탭
   $('#iStyle').innerHTML = Object.entries(INTERIOR_STYLES).map(([id, s]) => `<option value="${id}">${s.name}</option>`).join('');
   $('#iStyle').onchange = (e) => { S.istyle = e.target.value; markCustom(); busy(() => { buildInteriorNow(); saveHash(); }); };
-  $('#iShow').onchange = (e) => { S.furniture = e.target.checked; interior.setVisible(S.furniture); saveHash(); };
+  $('#iShow').onchange = (e) => { S.furniture = e.target.checked; interior.setVisible(S.furniture); saveHash(); if (photoActive) { photo.resetPause(); photo.rebuild(); } };
   $('#rooms').onchange = (e) => {
     const r = interior.rooms[+e.target.value];
     if (!r) return;
     const { eye, tgt } = roomView(r);
     goView({ eye, target: tgt, fov: 74 });
   };
-  $('#cutaway').onchange = (e) => { S.cut = e.target.value; applyCut(); saveHash(); };
+  $('#cutaway').onchange = (e) => { S.cut = e.target.value; applyCut(); saveHash(); if (photoActive) { photo.resetPause(); photo.rebuild(); } };
 
   // 렌더 탭
   $('#rMode').innerHTML = optsHtml(RENDER_MODES);
@@ -443,9 +474,14 @@ function buildLayers() {
 function toast(t) { $('#toast').textContent = t; $('#toast').hidden = false; setTimeout(() => { $('#toast').hidden = true; }, 4000); }
 
 function render() {
-  if (mode().post) composer.render(); else renderer.render(scene, camera);
+  if (photoActive && photo) photo.render();
+  else if (mode().post) composer.render(); else renderer.render(scene, camera);
 }
 function screenshot() {
+  if (photoActive) {
+    canvas.toBlob((blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${pid}-photo-${Math.floor(photo?.samples || 0)}spp.png`; a.click(); });
+    return;
+  }
   const pr = renderer.getPixelRatio();
   renderer.setPixelRatio(Math.max(2, pr)); resize();
   render();
@@ -472,6 +508,30 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
+
+// ---------- 카메라 한계: 땅속으로 들어가거나 땅 밑에서 올려다보지 않게 ----------
+const EYE_MIN = 1.2;      // 지면 위 최소 눈높이 (m)
+const TARGET_MAX = 400;   // 바라보는 점의 최대 높이 (지면 기준)
+const PAN_LIMIT = 6000;   // 대지에서 바라보는 점이 벗어날 수 있는 거리
+function groundAt(x, z) {
+  if (!land) return 0;
+  return Math.max(land.heightAt(x, -z), -land.Hsite + 0.4); // 바다 위에서는 해수면
+}
+function keepAboveGround() {
+  const t = controls.target, c = camera.position;
+  // 바라보는 점: 지면 아래로 못 내려가고, 대지에서 너무 멀리 끌려가지 않게
+  const tg = groundAt(t.x, t.z);
+  t.y = Math.min(Math.max(t.y, tg + 0.2), tg + TARGET_MAX);
+  const off = new THREE.Vector3(t.x - center.x, 0, t.z - center.z);
+  if (off.length() > PAN_LIMIT) { off.setLength(PAN_LIMIT); const dx = center.x + off.x - t.x, dz = center.z + off.z - t.z; t.x += dx; t.z += dz; c.x += dx; c.z += dz; }
+  // 카메라: 지면 + 눈높이 아래로 못 내려감 (주변 몇 점도 확인해 경사면에 파묻히지 않게)
+  let g = groundAt(c.x, c.z);
+  for (const [dx, dz] of [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) g = Math.max(g, groundAt(c.x + dx, c.z + dz));
+  if (c.y < g + EYE_MIN) c.y = g + EYE_MIN;
+  // 카메라가 바라보는 점보다 너무 아래면(땅 밑에서 올려다보는 각) 살짝 들어 올림
+  const horiz = Math.hypot(c.x - t.x, c.z - t.z);
+  if (c.y < t.y - horiz * 0.6) c.y = t.y - horiz * 0.6;
+}
 
 // ---------- 시작 ----------
 async function init() {
@@ -514,6 +574,7 @@ async function init() {
   renderer.setAnimationLoop(() => {
     const dt = clock.getDelta();
     controls.update();
+    keepAboveGround();
     // 가까이선 작은 near, 멀리선 큰 near (깊이 정밀도 확보)
     const d = camera.position.distanceTo(controls.target);
     const near = Math.min(30, Math.max(0.03, Math.max(d * 0.002, camera.position.y * 0.004)));
@@ -530,7 +591,7 @@ async function init() {
     updateBoundary(clock.elapsedTime);
     render();
   });
-  window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE });
+  window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE, photo });
   window.__api = { applyTheme, setMode: (m) => { S.mode = m; applyMode(); }, rooms: () => interior.rooms.map((r) => r.name),
     goRoom: (i) => { const { eye, tgt } = roomView(interior.rooms[i]); goView({ eye, target: tgt, fov: 74 }, false); },
     setCut: (c) => { S.cut = c; applyCut(); }, setTime: (m) => { $('#time').value = m; updateSun(); } };

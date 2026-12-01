@@ -508,7 +508,7 @@ export async function buildLandscape(L, loc, baseUrl, extraAvoid = []) {
         im.setMatrixAt(i, m4.compose(p3, q, sc.set(s, s * (0.85 + hash2(E, N) * 0.3), s)));
         if (part.vary) im.setColorAt(i, tint.set(part.mat.color).multiplyScalar(0.8 + hash2(N, E) * 0.4));
       });
-      if (part.vary) part.mat.color.set('#ffffff');
+      if (part.vary) { part.mat.userData.baseColor = part.mat.color.getHex(); part.mat.color.set('#ffffff'); }
       im.castShadow = true; im.receiveShadow = true;
       im.name = kind;
       group.add(im);
