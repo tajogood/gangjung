@@ -322,6 +322,25 @@ export function buildInterior(model, styleId) {
 }
 
 // 방 안에서 창 쪽을 바라보는 시점 (월드 좌표)
+// 추가 시점 (실사 사진 여러 장으로 투사할 때 사용)
+//  back: 기본 시점의 반대편에서 되돌아보기 (같은 화각 74°)
+//  top : 지붕·천장을 걷어낸 상태로 방 위에서 비스듬히 내려다보기 (화각 55°)
+export const ROOM_VIEWS = { main: { fov: 74 }, back: { fov: 74 }, top: { fov: 55, cut: true } };
+export function roomViewAlt(room, kind = 'main') {
+  if (kind === 'main') return { ...roomView(room), fov: 74 };
+  const g = room.group; g.updateWorldMatrix(true, false);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+  const { eye, tgt } = roomView(room);
+  const le = eye.clone().applyMatrix4(inv), lt = tgt.clone().applyMatrix4(inv);
+  if (kind === 'back') {
+    return { eye: g.localToWorld(new THREE.Vector3(-le.x, le.y, -le.z)), tgt: g.localToWorld(new THREE.Vector3(-lt.x, lt.y, -lt.z)), fov: 74 };
+  }
+  const m = Math.max(room.W, room.D);
+  const dir = new THREE.Vector3(le.x, 0, le.z); if (dir.lengthSq() < 1e-4) dir.set(0, 0, 1); dir.normalize();
+  const e = dir.multiplyScalar(m * 0.55); e.y = room.H + m * 0.95;
+  return { eye: g.localToWorld(e), tgt: g.localToWorld(new THREE.Vector3(0, 0.3, 0)), fov: 55 };
+}
+
 export function roomView(room) {
   const g = room.group;
   g.updateWorldMatrix(true, false);

@@ -11,7 +11,7 @@ import { buildBuilding } from './building.js';
 import { buildLandscape } from './landscape.js';
 import { FINISHES, createFinishManager } from './finishes.js';
 import { DESIGN_OPTIONS, THEMES, applyDesign } from './design.js';
-import { INTERIOR_STYLES, buildInterior, roomView } from './interior.js';
+import { INTERIOR_STYLES, buildInterior, roomView, roomViewAlt } from './interior.js';
 import { sunPosition, sunDirection } from './sun.js';
 import { buildGarden } from './garden.js';
 import { createProjections } from './projection.js';
@@ -772,7 +772,12 @@ async function init() {
   });
   window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE });
   window.__api = { applyTheme, setMode: (m) => { S.mode = m; applyMode(); }, rooms: () => interior.rooms.map((r) => r.name),
-    enterRoom: (i) => enterRoom(i), setProj: (on) => { S.proj = on; proj?.setEnabled(on); refreshCards(); },
+    enterRoom: (i) => enterRoom(i),
+    viewAlt: (i, kind) => { // 참고 이미지용: 방 i를 시점 kind로 (top은 그 층만 남기고 지붕·위층 숨김)
+      const r = interior.rooms[i], b = model.buildings.find((x) => x.name === r.building), v = roomViewAlt(r, kind);
+      S.cut = kind === 'top' ? (r.floor === 0 && b.floors.length > 1 ? 'ground' : 'roof') : 'none'; applyCut();
+      goView({ eye: v.eye, target: v.tgt, fov: v.fov }, false);
+    }, setProj: (on) => { S.proj = on; proj?.setEnabled(on); refreshCards(); },
     goRoom: (i) => { const { eye, tgt } = roomView(interior.rooms[i]); goView({ eye, target: tgt, fov: 74 }, false); },
     setCut: (c) => setCutMode(c), focus: (n) => focusBuilding(model.buildings.find((b) => b.name === n)), setTime: (m) => { $('#time').value = m; updateSun(); } };
   window.__ready = true;
