@@ -15,6 +15,7 @@ import { INTERIOR_STYLES, buildInterior, roomView, roomViewAlt, applyFloorLooks 
 import { sunPosition, sunDirection } from './sun.js';
 import { buildGarden } from './garden.js';
 import { createProjections } from './projection.js';
+import { createWalker } from './walk.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -84,7 +85,7 @@ composer.addPass(new OutputPass());
 const clayMat = new THREE.MeshStandardMaterial({ color: '#f1efea', roughness: 0.92 });
 
 // ---------- 상태 ----------
-let garden = null, nightF = 0, proj = null;
+let garden = null, nightF = 0, proj = null, walker = null;
 let spec, model = null, land = null, marker = null, finishes = null, interior = null;
 let bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
@@ -199,6 +200,8 @@ function rebuild() {
   proj?.dispose();
   proj = createProjections(renderer, scene, model, interior, base);
   proj?.setVersion(S.pv); proj?.setEnabled(S.proj !== false);
+  walker?.dispose();
+  walker = createWalker({ scene, camera, canvas, model, interior, land, onExit: exitWalk });
   applyCut();
   buildLayers();
   applyMode();
@@ -211,6 +214,7 @@ function buildInteriorNow() {
   const rs = $('#rooms');
   rs.innerHTML = '<option value="">방을 고르세요</option>' + interior.rooms.map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
   buildRoomCards(); noAO = null;
+  walker?.refresh(interior);
   if (focused) focused = model.buildings.find((b) => b.name === focused.name) || null;
   updateSun();
 }
@@ -420,6 +424,10 @@ function buildUI() {
   $('#fbClose').onclick = () => { focused = null; showFocusBar(); setCutMode('none'); goView(spec.views?.[0] || views[0]); };
   $('#rbClose').onclick = () => { $('#roomBox').hidden = true; };
   $('#rbVer').onclick = (e) => { const v = e.target.dataset.v; if (v) setPhotoVersion(v); };
+  $('#fbWalk').onclick = () => startWalk();
+  $('#walkStart').onclick = () => { $('#hero').classList.add('out'); startWalk(); };
+  $('#walkExit').onclick = () => walker?.exit();
+  $('#walkView').onclick = () => walker?.setFirstPerson(!walker.firstPerson);
   $('#fbProj').onclick = () => { S.proj = S.proj === false; proj?.setEnabled(S.proj); saveHash(); refreshCards(); };
   $('#fbVer').onclick = (e) => { const v = e.target.dataset.v; if (v) setPhotoVersion(v); };
   addEventListener('keydown', (e) => { if ($('#roomBox').hidden) return; if (e.key === 'Escape') $('#roomBox').hidden = true; if (e.key === 'ArrowRight') $('#rbNext').click(); if (e.key === 'ArrowLeft') $('#rbPrev').click(); });
@@ -568,7 +576,7 @@ const shown = (o) => { while (o) { if (!o.visible) return false; o = o.parent; }
 const ownerOf = (obj) => model.buildings.find((x) => { let o = obj; while (o) { if (o === x.group) return true; o = o.parent; } return false; });
 canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', (e) => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6 || !model) return;
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6 || !model || walker?.active) return;
   const r = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -661,6 +669,33 @@ function updateRoomCards() {
     if (ok) c.el.style.transform = `translate(${(c.p.x * 0.5 + 0.5) * w}px, ${(-c.p.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
   });
 }
+// ---------- 걸어서 보기 ----------
+function startWalk() {
+  if (!walker) return;
+  let start = null, facing = null;
+  const b = focused || model.buildings[0];
+  const rooms = interior.rooms.filter((r) => r.building === b.name);
+  // 지금 방 안에 있으면 그 자리, 아니면 그 동 1층 첫 방(데크 제외) 가운데
+  const here = rooms.find((r) => { const bb = new THREE.Box3().setFromObject(r.group).expandByScalar(0.6); return bb.containsPoint(camera.position); });
+  const r0 = here || rooms.find((r) => r.floor === 0 && r.type !== 'deck') || rooms[0];
+  if (r0) {
+    start = r0.group.getWorldPosition(new THREE.Vector3());
+    const { eye, tgt } = roomView(r0); const d = tgt.clone().sub(eye); facing = Math.atan2(-d.x, -d.z);
+  } else start = center.clone();
+  S.cut = 'none'; $('#cutaway').value = 'none'; applyCut();
+  controls.enabled = false;
+  walker.enter(start, facing);
+  $('#walkHud').hidden = false;
+  toast('WASD·방향키로 이동, 드래그로 둘러보기 · Shift 달리기 · V 1인칭 · Esc 나가기');
+}
+function exitWalk(p) {
+  $('#walkHud').hidden = true;
+  controls.enabled = true;
+  controls.target.copy(p).add(new THREE.Vector3(0, 1.2, 0));
+  camera.fov = 45; camera.updateProjectionMatrix();
+  showFocusBar();
+}
+
 function enterRoom(i) {
   const r = interior.rooms[i];
   const { eye, tgt } = roomView(r);
@@ -754,11 +789,11 @@ async function init() {
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = clock.getDelta();
-    controls.update();
-    keepAboveGround();
+    if (walker?.active) { walker.update(dt); if (camera.near !== 0.05) { camera.near = 0.05; camera.updateProjectionMatrix(); } }
+    else { controls.update(); keepAboveGround(); }
     // 가까이선 작은 near, 멀리선 큰 near (깊이 정밀도 확보)
     const d = camera.position.distanceTo(controls.target);
-    const near = Math.min(30, Math.max(0.03, Math.max(d * 0.002, camera.position.y * 0.004)));
+    const near = walker?.active ? 0.05 : Math.min(30, Math.max(0.03, Math.max(d * 0.002, camera.position.y * 0.004)));
     if (Math.abs(near - camera.near) / camera.near > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
     if (land) {
       land.update(dt);
@@ -776,7 +811,7 @@ async function init() {
   });
   window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE, renderer, interior, garden, proj });
   window.__api = { applyTheme, setMode: (m) => { S.mode = m; applyMode(); }, rooms: () => interior.rooms.map((r) => r.name),
-    enterRoom: (i) => enterRoom(i),
+    enterRoom: (i) => enterRoom(i), walk: () => startWalk(), walker: () => walker,
     viewAlt: (i, kind) => { // 참고 이미지용: 방 i를 시점 kind로 (top은 그 층만 남기고 지붕·위층 숨김)
       const r = interior.rooms[i], b = model.buildings.find((x) => x.name === r.building), v = roomViewAlt(r, kind);
       S.cut = kind === 'top' ? (r.floor === 0 && b.floors.length > 1 ? 'ground' : 'roof') : 'none'; applyCut();

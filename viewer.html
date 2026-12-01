@@ -35,8 +35,13 @@
   <div class="dots" id="hDots"></div>
 </section>
 <div id="roomCards" hidden></div>
-<div id="focusBar" hidden><b id="fbName"></b><div id="fbFloors" class="seg"></div><button id="fbProj" class="chip" title="실사 사진을 3D 실내에 입히기">사진 입히기</button><div id="fbVer" class="seg" hidden title="인테리어 사진 버전"></div><button id="fbClose" title="전체 보기로">✕</button></div>
+<div id="focusBar" hidden><b id="fbName"></b><div id="fbFloors" class="seg"></div><button id="fbWalk" class="walkBtn" title="캐릭터로 걸어 다니며 보기">🚶 걸어서 보기</button><button id="fbProj" class="chip" title="실사 사진을 3D 실내에 입히기">사진 입히기</button><div id="fbVer" class="seg" hidden title="인테리어 사진 버전"></div><button id="fbClose" title="전체 보기로">✕</button></div>
 <div id="roomBox" hidden><div class="rbPanel"><div class="rbStage"><div id="rbImg"></div><button id="rbPrev" class="rbNav" aria-label="이전 방">‹</button><button id="rbNext" class="rbNav r" aria-label="다음 방">›</button></div><div class="rbFoot"><div><b id="rbTitle"></b><span id="rbSize"></span></div><div id="rbVer" class="seg"></div><button id="rbGo" class="cta">3D로 이 방 들어가기</button><button id="rbClose" aria-label="닫기">✕</button></div></div></div>
+<div id="walkHud" hidden>
+  <div id="walkRoom">바깥</div>
+  <div class="walkBar"><span class="keys">WASD·방향키 이동 · 드래그 둘러보기 · Shift 달리기</span><button id="walkView">1인칭으로</button><button id="walkExit">나가기 ✕</button></div>
+  <div id="walkPad"><i></i></div>
+</div>
 <div id="hint" hidden>동을 클릭하면 가운데로 확대되고, 1층·2층 내부를 볼 수 있어요</div>
 
 <header class="bar">
@@ -46,7 +51,7 @@
     <p id="addr"></p>
   </div>
   <a id="map" target="_blank" rel="noopener">지도</a>
-  <button id="openHero" title="사진 보기">사진</button>
+  <button id="walkStart" class="walkBtn" title="캐릭터로 걸어 다니며 보기">🚶 걷기</button><button id="openHero" title="사진 보기">사진</button>
   <button id="togglePanel" title="패널 숨기기">☰</button>
 </header>
 

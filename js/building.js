@@ -318,18 +318,22 @@ function addOpening(g, o, t, mats) {
   if (o.type === 'window') add(box(w, fw, fd, fm), cx, y0 + fw / 2);
   add(box(fw, h, fd, fm), a + fw / 2, cy);
   add(box(fw, h, fd, fm), b - fw / 2, cy);
+  // 문·바닥까지 내려오는 창은 걸어서 지나갈 수 있게 표시 (걷기 모드 충돌에서 제외)
+  const passable = o.type === 'door' || (o.sill ?? 0) < 0.25;
+  if (passable) g.children.slice(o.type === 'window' ? -4 : -3).forEach((m) => { m.userData.passable = true; });
   const n = o.mullions ?? (o.type === 'window' && w > 1.8 ? Math.round(w / 1.2) - 1 : 0);
-  for (let i = 1; i <= n; i++) add(box(fw * 0.7, h, fd, fm), a + (w * i) / (n + 1), cy);
+  for (let i = 1; i <= n; i++) { const mm = box(fw * 0.7, h, fd, fm); mm.userData.passable = passable; add(mm, a + (w * i) / (n + 1), cy); }
   if (o.transom) add(box(w, fw * 0.7, fd, fm), cx, y0 + h * o.transom);
 
   const innerW = w - 2 * fw, innerH = o.type === 'window' ? h - 2 * fw : h - fw;
   const innerY = o.type === 'window' ? cy : y0 + innerH / 2;
   if (o.type === 'door' && !o.glass) {
     const leaf = box(innerW, innerH, 0.05, mats[o.material || 'door']);
+    leaf.userData.passable = true;
     add(leaf, cx, innerY);
   } else {
     const gl = new THREE.Mesh(new THREE.PlaneGeometry(innerW, innerH), mats[o.material || 'glass']);
-    gl.renderOrder = 2;
+    gl.renderOrder = 2; gl.userData.passable = passable; gl.userData.glass = true;
     add(gl, cx, innerY);
   }
 }
