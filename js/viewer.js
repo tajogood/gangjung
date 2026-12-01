@@ -75,7 +75,7 @@ const clayMat = new THREE.MeshStandardMaterial({ color: '#f1efea', roughness: 0.
 let spec, model = null, land = null, marker = null, finishes = null, interior = null;
 let bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
-const S = { theme: 'plan', design: {}, finish: {}, istyle: 'modern', furniture: true, mode: 'standard', cut: 'none' };
+const S = { boundary: true, bColor: 'cyan', theme: 'plan', design: {}, finish: {}, istyle: 'modern', furniture: true, mode: 'standard', cut: 'none' };
 
 const RENDER_MODES = [
   { id: 'standard', name: '기본 (빠름)', note: '가장 가볍고 빠른 화면입니다.' },
@@ -203,6 +203,80 @@ function applyMode() {
   scene.background = md.clay ? new THREE.Color('#e9e7e2') : null;
   $('#rNote').textContent = md.note;
   updateSun();
+}
+
+// ---------- 대지 경계: 빛의 벽 ----------
+const BOUNDARY_COLORS = { cyan: '#5ee7ff', gold: '#ffc861', red: '#ff5a4f', green: '#7dff9a', white: '#ffffff' };
+let boundary = null;
+function glowTexture() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 256, 0, 0); // 아래(밝음) → 위(투명)
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.08, 'rgba(255,255,255,0.75)');
+  gr.addColorStop(0.45, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+  for (let x = 0; x < 64; x += 8) { g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(x, 0, 2, 256); } // 은은한 세로결
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
+}
+function buildBoundary() {
+  const out = spec.site?.outline;
+  if (!out?.length) return null;
+  const pts = out.map(([x, y]) => planToWorld(x, y, 0));
+  const col = new THREE.Color(BOUNDARY_COLORS[S.bColor] || BOUNDARY_COLORS.cyan);
+  const common = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false };
+  const g = new THREE.Group(); g.name = 'boundary';
+  // 벽 (높이 1 → 프레임마다 scale.y 로 조절)
+  const pos = [], uv = [], idx = [];
+  let acc = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], L = a.distanceTo(b), k = pos.length / 3;
+    pos.push(a.x, 0, a.z, b.x, 0, b.z, b.x, 1, b.z, a.x, 1, a.z);
+    uv.push(acc / 8, 0, (acc + L) / 8, 0, (acc + L) / 8, 1, acc / 8, 1);
+    idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    acc += L;
+  }
+  const wg = new THREE.BufferGeometry();
+  wg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  wg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  wg.setIndex(idx);
+  const wallMat = new THREE.MeshBasicMaterial({ ...common, color: col, map: glowTexture(), opacity: 0.8 });
+  const wall = new THREE.Mesh(wg, wallMat); wall.renderOrder = 10; g.add(wall);
+  // 위로 올라가는 스캔 띠
+  const scanMat = new THREE.MeshBasicMaterial({ ...common, color: col, opacity: 0.6 });
+  const scanGeo = wg.clone();
+  const sp = scanGeo.attributes.position; for (let i = 0; i < sp.count; i++) sp.setY(i, sp.getY(i) * 0.04);
+  const scan = new THREE.Mesh(scanGeo, scanMat); scan.renderOrder = 11; g.add(scan);
+  // 바닥 빛줄
+  const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map((p) => p.clone().setY(0.06))), new THREE.LineBasicMaterial({ ...common, color: col }));
+  g.add(line);
+  // 꼭짓점 광선 기둥
+  const beamMat = new THREE.MeshBasicMaterial({ ...common, color: col, map: glowTexture(), opacity: 0.9 });
+  const beams = new THREE.Group();
+  for (const p of pts) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 8, 1, true), beamMat);
+    m.geometry.translate(0, 0.5, 0); m.position.copy(p); m.renderOrder = 12; beams.add(m);
+  }
+  g.add(beams);
+  scene.add(g);
+  return { group: g, wall, scan, beams, mats: [wallMat, scanMat, beamMat, line.material] };
+}
+function setBoundaryColor(name) {
+  S.bColor = name;
+  if (boundary) boundary.mats.forEach((m) => m.color.set(BOUNDARY_COLORS[name]));
+}
+function updateBoundary(t) {
+  if (!boundary) return;
+  const vis = S.boundary !== false && !mode().clay;
+  boundary.group.visible = vis;
+  if (!vis) return;
+  const d = camera.position.distanceTo(center);
+  const H = Math.max(5, d * 0.035); // 멀수록 높게
+  boundary.wall.scale.y = H;
+  boundary.beams.children.forEach((b) => { b.scale.set(1 + d * 0.004, H * 2.2, 1 + d * 0.004); });
+  const ph = (t * 0.35) % 1; // 스캔 띠: 아래 → 위
+  boundary.scan.position.y = ph * H * 0.9;
+  boundary.scan.material.opacity = 0.55 * (1 - ph);
+  boundary.mats[0].opacity = 0.85 + 0.15 * Math.sin(t * 2.2); // 숨쉬기
 }
 
 // ---------- 상태 저장 ----------
@@ -339,6 +413,11 @@ function buildUI() {
   $('#opacity').oninput = (e) => { $('#overlayImg').style.opacity = e.target.value; };
   $('#closeOverlay').onclick = () => { $('#overlay').hidden = true; };
   $('#togglePanel').onclick = () => document.body.classList.toggle('panelHidden');
+  $('#bShow').checked = S.boundary !== false;
+  $('#bShow').onchange = (e) => { S.boundary = e.target.checked; saveHash(); };
+  $('#bColor').innerHTML = [['cyan', '시안'], ['gold', '골드'], ['red', '레드'], ['green', '그린'], ['white', '화이트']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+  $('#bColor').value = S.bColor || 'cyan';
+  $('#bColor').onchange = (e) => { setBoundaryColor(e.target.value); saveHash(); };
   return views;
 }
 function buildLayers() {
@@ -425,6 +504,7 @@ async function init() {
 
   const views = buildUI();
   rebuild();
+  boundary = buildBoundary();
   refreshSelects();
   resize();
   goView(spec.views?.[0] || views[0], false);
@@ -447,6 +527,7 @@ async function init() {
       marker.visible = dm > 1500; marker.scale.setScalar(s);
       marker.position.set(center.x, 10 + s * 1.1, center.z);
     }
+    updateBoundary(clock.elapsedTime);
     render();
   });
   window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE });
