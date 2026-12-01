@@ -54,6 +54,28 @@ async function loadSDF(c, baseUrl) {
   };
 }
 
+async function loadLocalSDF(c, baseUrl) {
+  const img = new Image();
+  img.src = new URL(c.src, baseUrl).href;
+  await img.decode();
+  const cv = document.createElement('canvas');
+  cv.width = img.width; cv.height = img.height;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0);
+  const data = g.getImageData(0, 0, img.width, img.height).data;
+  const W = img.width, H = img.height, k = c.scale ?? 4, o = c.offset ?? 128;
+  const at = (x, y) => data[(y * W + x) * 4];
+  // 반환: [값(m), 가중치 0~1] — 가장자리 120px 에서 전역 해안선으로 섞임
+  return (E, N) => {
+    const x = (E - c.x0) / c.mpp, y = (c.y0 - N) / c.mpp;
+    if (x < 0 || y < 0 || x >= W - 1 || y >= H - 1) return null;
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const v = at(xi, yi) * (1 - fx) * (1 - fy) + at(xi + 1, yi) * fx * (1 - fy) + at(xi, yi + 1) * (1 - fx) * fy + at(xi + 1, yi + 1) * fx * fy;
+    const edge = Math.min(x, y, W - 1 - x, H - 1 - y);
+    return [(v - o) * k, smooth(0, 120, edge)];
+  };
+}
+
 export async function buildLandscape(L, loc, baseUrl, extraAvoid = []) {
   const lat0 = loc.lat, lng0 = loc.lng;
   const toEN = (lat, lng) => [(lng - lng0) * 111320 * Math.cos((lat0 * Math.PI) / 180), (lat - lat0) * 110574];
@@ -66,7 +88,15 @@ export async function buildLandscape(L, loc, baseUrl, extraAvoid = []) {
   const rot = ((isl.rotation ?? 0) * Math.PI) / 180, cr = Math.cos(rot), sr = Math.sin(rot);
   let inland;
   if (L.coast) inland = await loadSDF(L.coast, baseUrl);
-  else {
+  if (L.coast && L.coastLocal) {
+    const glob = inland, loc2 = await loadLocalSDF(L.coastLocal, baseUrl);
+    inland = (E, N) => {
+      const r = loc2(E, N), gv = glob(E, N);
+      if (!r) return gv;
+      const lv = r[0] >= 508 ? Math.max(r[0], gv) : r[0]; // 지역 거리장 범위(±512m) 밖은 전역값
+      return lv * r[1] + gv * (1 - r[1]);
+    };
+  } else if (!L.coast) {
     const [cE, cN] = toEN(isl.centerLat, isl.centerLng), a = isl.a;
     const toUV = (E, N) => { const dx = E - cE, dy = N - cN; return [dx * cr + dy * sr, -dx * sr + dy * cr]; };
     const [u0, v0] = toUV(0, -(L.siteCoastDistance ?? 800));
@@ -226,10 +256,12 @@ export async function buildLandscape(L, loc, baseUrl, extraAvoid = []) {
       aerialMat.map = tex;
       aerialMat.needsUpdate = true;
       aerialMesh.visible = true;
+      { const raw = new THREE.Texture(img); raw.needsUpdate = true; setCapTex('near', raw); }
     };
     img.src = new URL(L.aerial.src, baseUrl).href;
     const aerialMat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 1, depthWrite: false, color: L.aerial.tint || '#ffffff' });
     const aerialMesh = new THREE.Mesh(new THREE.PlaneGeometry(L.aerial.size[0], L.aerial.size[1]), aerialMat);
+    aerialMat.polygonOffset = true; aerialMat.polygonOffsetFactor = -4; aerialMat.polygonOffsetUnits = -4;
     aerialMesh.rotation.x = -Math.PI / 2;
     aerialMesh.position.set(L.aerial.center[0], -0.06, -L.aerial.center[1]);
     aerialMesh.receiveShadow = true;
@@ -237,6 +269,40 @@ export async function buildLandscape(L, loc, baseUrl, extraAvoid = []) {
     aerialMesh.renderOrder = -1;
     aerialMesh.name = 'aerial';
     group.add(aerialMesh);
+  }
+
+  // ---------- 중경 항공사진 (지형 위에 덮기, 바다는 투명) ----------
+  if (L.aerialMid) {
+    const A = L.aerialMid, [w, h] = A.size, nxs = 180, nys = 160;
+    const g = new THREE.PlaneGeometry(w, h, nxs, nys);
+    g.rotateX(-Math.PI / 2);
+    const pa = g.attributes.position;
+    for (let i = 0; i < pa.count; i++) {
+      const E = pa.getX(i) + A.center[0], N = -pa.getZ(i) + A.center[1];
+      const d = Math.hypot(E, N);
+      pa.setXYZ(i, E, heightAt(E, N) + (d < R0 ? 0.04 : 0.3), -N);
+    }
+    g.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, visible: false });
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.receiveShadow = true; mesh.renderOrder = -2; mesh.name = 'aerialMid';
+    group.add(mesh);
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const c2 = cv.getContext('2d');
+      c2.drawImage(img, 0, 0);
+      const fw = Math.min(img.width, img.height) * 0.12; // 가장자리 페이드
+      c2.globalCompositeOperation = 'destination-in';
+      const grad = (x0, y0, x1, y1) => { const gr = c2.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); return gr; };
+      for (const [a0, b0, a1, b1] of [[0, 0, fw, 0], [img.width, 0, img.width - fw, 0], [0, 0, 0, fw], [0, img.height, 0, img.height - fw]]) { c2.fillStyle = grad(a0, b0, a1, b1); c2.fillRect(0, 0, img.width, img.height); }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      mat.map = tex; mat.visible = true; mat.needsUpdate = true;
+      { const raw = new THREE.Texture(img); raw.needsUpdate = true; setCapTex('mid', raw); }
+    };
+    img.src = new URL(A.src, baseUrl).href;
   }
 
   // ---------- 하천 ----------
@@ -263,8 +329,24 @@ export async function buildLandscape(L, loc, baseUrl, extraAvoid = []) {
     white: new THREE.MeshStandardMaterial({ color: '#eceae4', roughness: 0.85 }),
     cream: new THREE.MeshStandardMaterial({ color: '#ddd5c4', roughness: 0.9 }),
     grey: new THREE.MeshStandardMaterial({ color: '#a7a7a2', roughness: 0.9 }),
-    greenhouse: new THREE.MeshStandardMaterial({ color: '#d8e3e8', roughness: 0.35, metalness: 0.1, transparent: true, opacity: 0.92 }),
-    glass: new THREE.MeshStandardMaterial({ color: '#4c6b80', roughness: 0.1, metalness: 0.3 }),
+    greenhouse: new THREE.MeshStandardMaterial({ color: '#e3ebee', roughness: 0.3, metalness: 0.05, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }),
+    glass: new THREE.MeshStandardMaterial({ color: '#33424c', roughness: 0.12, metalness: 0.4 }),
+  };
+  // 지붕에 항공사진을 투영 (지붕 색이 위성사진과 같게)
+  const capMats = { near: new THREE.MeshStandardMaterial({ color: '#dcdcdc', roughness: 0.7 }), mid: new THREE.MeshStandardMaterial({ color: '#dcdcdc', roughness: 0.7 }) };
+  const capInfo = { near: L.aerial, mid: L.aerialMid };
+  const setCapTex = (which, tex) => {
+    const A = capInfo[which]; if (!A) return;
+    const t = tex.clone(); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace;
+    t.repeat.set(1 / A.size[0], 1 / A.size[1]);
+    t.offset.set(-(A.center[0] - A.size[0] / 2) / A.size[0], -(A.center[1] - A.size[1] / 2) / A.size[1]);
+    capMats[which].map = t; capMats[which].color.set('#ffffff'); capMats[which].needsUpdate = true;
+  };
+  const inNear = (E, N) => L.aerial && Math.abs(E - L.aerial.center[0]) < L.aerial.size[0] / 2 - 8 && Math.abs(N - L.aerial.center[1]) < L.aerial.size[1] / 2 - 8;
+  const capGeo = (outline, y) => {
+    const g = new THREE.ShapeGeometry(new THREE.Shape(outline.map(([E, N]) => new THREE.Vector2(E, N))));
+    g.rotateX(-Math.PI / 2); g.translate(0, y, 0);
+    return g;
   };
   const roofMat = (c) => ctxMats['r' + c] || (ctxMats['r' + c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }));
   const avoid = [...extraAvoid];
@@ -278,17 +360,43 @@ export async function buildLandscape(L, loc, baseUrl, extraAvoid = []) {
     return m;
   };
   const cg = new THREE.Group(); cg.name = 'context'; group.add(cg);
-  for (const gh of L.greenhouses || []) {
-    cg.add(extrudeEN(gh.outline, heightAt(...gh.outline[0]), gh.height ?? 3.8, ctxMats.greenhouse));
-    avoid.push(gh.outline);
+  { // 하우스는 수백 동이라 하나의 지오메트리로 합침
+    const geos = [], caps = { near: [], mid: [] };
+    for (const gh of L.greenhouses || []) {
+      const shape = new THREE.Shape(gh.outline.map(([E, N]) => new THREE.Vector2(E, N)));
+      const h = gh.height ?? 3.8, y0 = Math.min(...gh.outline.map((p) => heightAt(...p))) - 0.1;
+      const gg = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
+      gg.rotateX(-Math.PI / 2); gg.translate(0, y0, 0);
+      geos.push(gg);
+      const cx = gh.outline.reduce((a, p) => a + p[0], 0) / gh.outline.length, cy = gh.outline.reduce((a, p) => a + p[1], 0) / gh.outline.length;
+      caps[inNear(cx, cy) ? 'near' : 'mid'].push(capGeo(gh.outline, y0 + h + 0.03));
+      avoid.push(gh.outline);
+    }
+    if (geos.length) {
+      const m = new THREE.Mesh(mergeGeometries(geos), ctxMats.greenhouse);
+      m.castShadow = m.receiveShadow = true; m.name = 'greenhouses';
+      cg.add(m);
+      for (const k of ['near', 'mid']) if (caps[k].length) { const cm = new THREE.Mesh(mergeGeometries(caps[k]), capMats[k]); cm.receiveShadow = true; cg.add(cm); }
+      geos.forEach((x) => x.dispose());
+    }
   }
   for (const bd of L.buildings || []) {
     const y = heightAt(...bd.outline[0]);
+    if (bd.z != null) { // 캐노피처럼 떠 있는 판 + 기둥
+      cg.add(extrudeEN(bd.outline, y + bd.z, bd.thick ?? 0.6, ctxMats[bd.material || 'white']));
+      for (const [E, N] of bd.outline) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, bd.z, 8), ctxMats.grey); c.position.set(E * 0.9 + bd.outline[0][0] * 0.1, y + bd.z / 2, -(N * 0.9 + bd.outline[0][1] * 0.1)); c.castShadow = true; cg.add(c); }
+      continue;
+    }
     cg.add(extrudeEN(bd.outline, y, bd.height, ctxMats[bd.material || 'white']));
+    { const cx = bd.outline.reduce((a, p) => a + p[0], 0) / bd.outline.length, cy = bd.outline.reduce((a, p) => a + p[1], 0) / bd.outline.length;
+      const cm = new THREE.Mesh(capGeo(bd.outline, y + bd.height + 0.03), capMats[inNear(cx, cy) ? 'near' : 'mid']); cm.receiveShadow = true; cg.add(cm); }
     if (bd.windows) { // 창 띠
-      for (let f = 0; f < Math.floor(bd.height / 3); f++) {
-        const band = extrudeEN(bd.outline.map(([E, N]) => [E, N]), y + 1 + f * 3, 1.2, ctxMats.glass);
-        band.scale.set(1.002, 1, 1.002); cg.add(band);
+      for (let f = 0; f < Math.floor(bd.height / 3.2); f++) { // 층마다 얇은 창 띠
+        const band = extrudeEN(bd.outline, y + 1.1 + f * 3.2, 0.9, ctxMats.glass);
+        const c = band.geometry.boundingBox || (band.geometry.computeBoundingBox(), band.geometry.boundingBox);
+        const cx = (c.min.x + c.max.x) / 2, cz = (c.min.z + c.max.z) / 2;
+        band.geometry.translate(-cx, 0, -cz); band.position.x = cx; band.position.z = cz; band.scale.set(1.004, 1, 1.004);
+        cg.add(band);
       }
     }
     avoid.push(bd.outline);

@@ -34,7 +34,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI / 2 - 0.02;
+controls.maxPolarAngle = Math.PI * 0.6; // 지상에서 산을 올려다보는 시점 허용
 controls.maxDistance = 80000;
 
 const sky = new Sky();
@@ -261,7 +261,7 @@ function applyTheme(id) {
 function buildUI() {
   $('#title').textContent = spec.name || pid;
   $('#addr').textContent = spec.location?.address || '';
-  if (spec.location?.lat) $('#map').href = `https://map.kakao.com/link/map/${encodeURIComponent(spec.name || '')},${spec.location.lat},${spec.location.lng}`;
+  if (spec.location?.address) $('#map').href = `https://map.naver.com/p/search/${encodeURIComponent(spec.location.address)}`;
   else $('#map').hidden = true;
 
   // 탭
@@ -449,7 +449,7 @@ async function init() {
     }
     render();
   });
-  window.__S = S;
+  window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE });
   window.__api = { applyTheme, setMode: (m) => { S.mode = m; applyMode(); }, rooms: () => interior.rooms.map((r) => r.name),
     goRoom: (i) => { const { eye, tgt } = roomView(interior.rooms[i]); goView({ eye, target: tgt, fov: 74 }, false); },
     setCut: (c) => { S.cut = c; applyCut(); }, setTime: (m) => { $('#time').value = m; updateSun(); } };

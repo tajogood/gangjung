@@ -4,7 +4,7 @@
 """
 import json, math, os
 
-S = 12.4  # 배치도 px/m (B동 18m 실측으로 보정)
+S = 12.4 / 1.043  # 배치도 px/m — 네이버 지적도(20m 축척)와 대지 경계 맞춤으로 보정
 def site(px, py): return [round((px - 1100) / S, 2), round((550 - py) / S, 2)]
 
 def place(frame_center, site_px, rot):
@@ -251,7 +251,10 @@ centers = [f2s(A, 5.9, 2.35), f2s(B, 9, 3.45), f2s(C, 5.5, 3.75), f2s(Wn, 2.35, 
 spec["site"]["trees"] = [t for t in trees if min(math.hypot(t[0]-c[0], t[1]-c[1]) for c in centers) > 12]
 spec["views"] = [
     {"name": "대지 주변 조감", "en": True, "eye": [-170, -270, 150], "target": [0, 0, 0], "fov": 45},
-    {"name": "한라산 조망", "en": True, "eye": [20, -260, 3], "target": [470, 1689, 70], "fov": 38},
+    {"name": "한라산 조망", "en": True, "eye": [-55, -105, 2.5], "target": [420, 1800, 70], "fov": 38},
+    {"name": "지적도 비교 (위)", "en": True, "eye": [4.0, -16.0, 300], "target": [4.0, -15.99, 0], "fov": 40},
+    {"name": "주변 1km (위)", "en": True, "eye": [-100, -40, 2300], "target": [-100, -39.99, 0], "fov": 45},
+    {"name": "동측 도로에서", "en": True, "eye": [33, -32, 1.7], "target": [-6, 12, 4], "fov": 55},
     {"name": "원경 조감", "en": True, "eye": [-1500, -2600, 900], "target": [600, 1500, 0], "fov": 50},
     {"name": "남쪽 바다", "en": True, "eye": [10, 30, 25], "target": [0, -1500, -25], "fov": 55},
     {"name": "섬 전체", "en": True, "eye": [6000, -40000, 24000], "target": [6000, 9000, 0], "fov": 45},
@@ -262,26 +265,30 @@ spec["views"] = [
     view("C동 데크·별채", C, (-14, 10, 1.6), (-1, 0, 2.5)),
     view("B동 2층 테라스", B, (2.5, 0.6, 5.2), (16, 1.0, 4.6), 65),
 ]
-# ---------------- 주변 풍경 ----------------
-# 설계개요 현장안내도(항공사진, 북쪽 위) 크롭 → 2배 확대본 기준 px. 대지 북단·남동단 2점으로 맞춤 (1.64 raw px/m)
-def aen(dx, dy):
-    u, v = dx / 2, dy / 2
-    return [round(-23.1 + (u - 255) / 1.64, 1), round(47.6 - (v - 59) / 1.64, 1)]
-def apoly(pts): return [aen(*p) for p in pts]
-gh = [
- [(398,222),(548,218),(575,250),(568,352),(380,355),(388,300)], [(565,382),(650,392),(705,470),(700,500),(548,435)],
- [(318,92),(484,160),(470,212),(305,145)], [(230,135),(410,205),(395,255),(225,180)],
- [(0,0),(205,80),(215,150),(130,265),(0,250)], [(0,358),(240,370),(240,440),(0,462)],
- [(0,460),(250,445),(255,570),(65,660),(0,650)], [(255,460),(380,470),(385,570),(260,575)],
- [(290,585),(385,585),(385,680),(300,680)], [(432,0),(520,0),(515,55),(440,40)], [(240,0),(300,0),(305,105),(245,105)],
-]
-villa = aen(495, 505)
-spec["landscape"] = {
-  "island": {"rotation": 18},
-  "coast": {"src": "context/coast-sdf.png", "scale": 24, "offset": 128,
-            "affine": {"x": [0.01704473, -0.00040682, 556.16783288], "y": [0.00014211, -0.01759564, 677.72882153]}, "note": "제공 지도 이미지에서 해안선 추출 → 부호거리장(m/24+128). 지도 기준점 4곳으로 위치 보정"},
-  "haze": 5.5e-5,
-  "peaks": [
+# ---------------- 주변 풍경 (사용자 제공 네이버 지도 기준) ----------------
+import numpy as np
+CTX = json.load(open(os.path.join(os.path.dirname(__file__), "context.json")))
+NEAR_K, NEAR_PIN = 4.35, (546, 363)
+MID_MPP, MID_PIN = 2.2, (594, 462.5)
+# 배치도 대지 경계 ↔ 지적도(위성 확대) 대지 경계: 확실한 꼭짓점끼리 닮음변환 맞춤
+_sp = [(725,500),(1027,513),(1313,397),(1347,252),(1404,318),(1479,212),(1690,263),(1618,383),(1501,564),(1271,644),(1172,747),(821,878),(679,865),(697,603)]
+_mp = [(434,170),(490,200),(546,238),(575,322.5),(610,356),(624,380),(659,487.5),(656,539),(562.5,532.5),(523,522.5),(527.5,411.5),(485,307.5),(431,296),(455,274),(416.5,246)]
+_pairs = {6:0, 5:14, 4:13, 3:12, 0:9, 13:8, 12:7, 11:6}
+_A = np.array([site(*_sp[i]) for i in _pairs]); _B = np.array([[(_mp[j][0]-NEAR_PIN[0])/NEAR_K, -(_mp[j][1]-NEAR_PIN[1])/NEAR_K] for j in _pairs.values()])
+_ca, _cb = _A.mean(0), _B.mean(0); _U, _s, _Vt = np.linalg.svd((_A-_ca).T @ (_B-_cb)); _R = (_U @ _Vt).T
+_sc = _s.sum() / ((_A-_ca)**2).sum(); _t = _cb - _sc * _R @ _ca
+NORTH = math.degrees(math.atan2(_R[1,0], _R[0,0]))
+print("fit north angle", round(NORTH, 2), "scale", round(_sc, 3), "origin in map EN", np.round(_t, 2))
+T = (float(_t[0]), float(_t[1]))
+def near_en(x, y): return [round((x-NEAR_PIN[0])/NEAR_K - T[0], 1), round(-(y-NEAR_PIN[1])/NEAR_K - T[1], 1)]
+def mid_en(x, y):  return [round((x-MID_PIN[0])*MID_MPP - T[0], 1), round(-(y-MID_PIN[1])*MID_MPP - T[1], 1)]
+def npoly(pts): return [near_en(*p) for p in pts]
+def mpoly(pts): return [mid_en(*p) for p in pts]
+def mrect(x0, y0, x1, y1): return mpoly([(x0,y0),(x1,y0),(x1,y1),(x0,y1)])
+def crop_disp(dx, dy): return (480 + dx/4, 380 + dy/4)    # 위성중간 4배 확대 크롭 좌표 → 원본 px
+
+spec_coast_affine = {"x": [0.01704473, -0.00040682, 556.16783288], "y": [0.00014211, -0.01759564, 677.72882153]}
+PEAKS = [
     {"name": "한라산", "lat": 33.3617, "lng": 126.5292, "height": 1947, "shape": "shield", "radius": 15500, "power": 2.0, "elongation": 2.0},
     {"name": "고근산", "lat": 33.2727, "lng": 126.5097, "height": 396, "radius": 430},
     {"name": "군산", "lat": 33.2468, "lng": 126.3880, "height": 334, "radius": 480},
@@ -290,35 +297,90 @@ spec["landscape"] = {
     {"name": "범섬", "lat": 33.2183, "lng": 126.5134, "height": 87, "radius": 170},
     {"name": "문섬", "lat": 33.2270, "lng": 126.5660, "height": 85, "radius": 190},
     {"name": "섶섬", "lat": 33.2290, "lng": 126.5935, "height": 155, "radius": 230},
-  ],
-  "aerial": {"src": "context/aerial.jpg", "center": [-32.25, -51.18], "size": [292.7, 269.5]},
-  "greenhouses": [{"outline": apoly(g), "height": 3.8} for g in gh],
-  "buildings": [
-    {"name": "바다와섬민박", "outline": apoly([(460,485),(530,485),(530,525),(460,525)]), "height": 9.5, "windows": True},
-    {"outline": apoly([(365,725),(560,715),(565,785),(370,800)]), "height": 10, "windows": True},
-    {"outline": apoly([(585,760),(765,758),(765,825),(590,825)]), "height": 7, "windows": True},
-    {"outline": apoly([(790,690),(955,685),(955,750),(790,752)]), "height": 7, "windows": True},
-    {"outline": apoly([(320,420),(395,420),(395,470),(320,470)]), "height": 4.5, "material": "grey"},
-  ],
-  "houses": [
-    {"at": [150, 165], "size": [18, 8, 4], "rot": 8, "roof": "gable", "roofColor": "#c8642f", "material": "cream"},
-    {"at": [182, 150], "size": [16, 8, 4], "rot": 8, "roof": "gable", "roofColor": "#c8642f", "material": "cream"},
-  ],
-  "roads": [{"path": [aen(-1500, -420), aen(0, 232), aen(250, 340), aen(560, 440), aen(960, 560), aen(2600, 1050)], "width": 9}],
-  "streams": [{"name": "강정천", "path": [[120, 2200], [100, 1100], aen(850, 0), aen(830, 200), aen(810, 400), aen(820, 560), aen(830, 700), aen(850, 884), [55, -820]], "width": 8, "forest": 45, "trees": 1500}],
-  "palms": [[villa[0], villa[1] + 14, 6, 14], [40, -40, 3, 10], [-70, 75, 4, 12], [110, 130, 5, 20]],
+]
+spec["location"]["northAngle"] = round(NORTH, 2)
+near_c = [CTX["near"]["center"][0]-T[0], CTX["near"]["center"][1]-T[1]]
+mid_c = [CTX["mid"]["center"][0]-T[0], CTX["mid"]["center"][1]-T[1]]
+nx0, nx1 = near_c[0]-CTX["near"]["size"][0]/2, near_c[0]+CTX["near"]["size"][0]/2
+ny0, ny1 = near_c[1]-CTX["near"]["size"][1]/2, near_c[1]+CTX["near"]["size"][1]/2
+cl = CTX["coastLocal"]
+
+# 근경: 지적도 위성사진에서 직접 딴 비닐하우스·건물
+near_gh = [
+  [(285,335),(482,296),(520,472),(258,483)],                      # 서측 대형 하우스
+  [(165,118),(402,212),(385,262),(148,165)],                      # 북서 하우스 1
+  [(38,178),(338,304),(320,352),(25,226)],                        # 북서 하우스 2
+  [(522,525),(655,540),(712,662),(688,682),(490,606)],            # 남측 하우스
+  [(87,628),(140,628),(140,690),(260,690),(262,780),(92,785)],    # 남서 하우스 (SK 옆)
+  [(60,0),(130,0),(130,140),(65,140)], [(330,0),(440,0),(440,58),(330,58)],
+]
+near_bld = [
+  {"name": "633", "outline": npoly([(300,492),(392,505),(388,550),(298,537)]), "height": 7, "windows": True},
+  {"name": "637", "outline": npoly([(432,486),(486,492),(482,542),(428,536)]), "height": 7, "windows": True},
+  {"name": "632", "outline": npoly([(82,548),(150,560),(145,606),(78,594)]), "height": 6.5, "windows": True},
+  {"name": "SK엔크린", "outline": npoly([(190,575),(262,580),(258,628),(186,622)]), "height": 5, "material": "grey"},
+  {"name": "주유소 캐노피", "outline": npoly([(165,640),(300,650),(295,700),(160,690)]), "height": 5.5, "material": "white", "z": 4.8, "thick": 0.7},
+  {"name": "CU", "outline": npoly([(365,672),(470,690),(462,742),(358,726)]), "height": 6, "windows": True},
+  {"name": "성현농수산물 직판장", "outline": npoly([(700,642),(728,646),(725,690),(697,686)]), "height": 4, "material": "grey"},
+  {"name": "창고", "outline": npoly([(225,405),(262,405),(262,462),(225,462)]), "height": 4.5, "material": "grey"},
+  {"name": "창고", "outline": npoly([(178,345),(236,352),(232,388),(174,382)]), "height": 3.5, "material": "cream"},
+]
+# 중경: 위성 중간 사진에서 자동 추출한 하우스 (근경 범위 안·대지와 겹치는 것은 제외)
+mid_gh = []
+for poly in CTX["greenhouses"]:
+    P2 = [[x - T[0], y - T[1]] for x, y in poly]
+    cx = sum(p[0] for p in P2)/4; cy = sum(p[1] for p in P2)/4
+    if nx0 - 10 < cx < nx1 + 10 and ny0 - 10 < cy < ny1 + 10: continue
+    mid_gh.append(P2)
+# 중경 건물: 강정 해군관사 아파트 열, 켄싱턴리조트, 남서측 시설
+apt_disp = [(350,580,440,615),(455,595,545,625),(558,565,648,592),(385,655,478,690),(490,650,580,685),(595,635,685,668),(708,612,780,648),
+            (385,735,480,765),(488,732,582,762),(612,712,690,748),(725,675,790,715),(795,640,862,690)]
+apts = []
+for x0, y0, x1, y1 in apt_disp:
+    (a0, b0), (a1, b1) = crop_disp(x0, y0), crop_disp(x1, y1)
+    E0, N0 = mid_en(a0, b1); E1, N1 = mid_en(a1, b0)
+    apts.append({"at": [round((E0+E1)/2,1), round((N0+N1)/2,1)], "size": [round(E1-E0,1), round(N1-N0,1), 13], "rot": 4, "roof": "gable", "roofColor": "#a5573a", "material": "cream"})
+resort = [{"name": "켄싱턴리조트", "outline": mrect(717,496,752,511), "height": 22, "windows": True},
+          {"name": "켄싱턴리조트", "outline": mrect(756,478,778,494), "height": 16, "windows": True},
+          {"name": "켄싱턴리조트", "outline": mrect(735,513,757,524), "height": 12, "windows": True}]
+facil = [{"outline": mrect(480,585,500,605), "height": 9, "material": "white"}, {"outline": mrect(505,575,525,590), "height": 7, "material": "white"}]
+# 강정천·악근천 (일반지도 물길을 위성사진 위치에 맞춰 보정한 중심선)
+def g2m(x, y): return (x - 378.5 + 14, y + 8.5)
+kangjeong = [mid_en(*g2m(x, y)) for x, y in [(1060,0),(1000,120),(1040,250),(1000,330),(985,400),(995,460),(1060,492),(1120,510),(1150,530)]]
+akgeun = [mid_en(*g2m(x, y)) for x, y in [(1280,0),(1210,170),(1190,300),(1200,400),(1160,460),(1170,530)]]
+ieodo = [mid_en(x, y) for x, y in [(0,330),(150,370),(300,420),(450,455),(540,473),(605,497),(675,515),(712,482),(760,466),(1095,360)]]
+village_c = mid_en(300, 370)
+
+spec["landscape"] = {
+  "island": {"rotation": 18},
+  "coast": {"src": "context/coast-sdf.png", "scale": 24, "offset": 128, "affine": spec_coast_affine},
+  "coastLocal": {"src": "context/coast-local.png", "x0": round(cl["x0"]-T[0],2), "y0": round(cl["y0"]-T[1],2), "mpp": cl["mpp"], "scale": cl["scale"], "offset": 128,
+                 "note": "위성사진 바다 마스크 기반 고해상도 해안선 (대지 주변 약 2.4km)"},
+  "haze": 5.5e-5,
+  "flatRadius": 160, "blendRadius": 420,
+  "peaks": PEAKS,
+  "aerial": {"src": "context/near.jpg", "center": [round(near_c[0],2), round(near_c[1],2)], "size": CTX["near"]["size"], "lotHalo": 6},
+  "aerialMid": {"src": "context/mid.png", "center": [round(mid_c[0],2), round(mid_c[1],2)], "size": CTX["mid"]["size"]},
+  "greenhouses": [{"outline": npoly(g), "height": 4} for g in near_gh] + [{"outline": g, "height": 3.6} for g in mid_gh],
+  "buildings": near_bld + resort + facil,
+  "houses": apts,
+  "roads": [{"path": ieodo, "width": 16}],
+  "streams": [{"name": "강정천", "path": kangjeong, "width": 18, "forest": 40, "trees": 900},
+              {"name": "악근천", "path": akgeun, "width": 12, "forest": 30, "trees": 500}],
+  "palms": [near_en(600,720) + [3, 6], near_en(300,745) + [3, 8], near_en(760,700) + [2, 4]],
   "villages": [
-    {"name": "강정마을", "at": [-900, 350], "radius": 450, "count": 170},
-    {"name": "도순·월평", "at": [-200, 1600], "radius": 1300, "count": 140},
-    {"name": "대천동", "at": [1900, 800], "radius": 700, "count": 90},
+    {"name": "강정마을", "at": village_c, "radius": 230, "count": 260},
     {"name": "신시가지 아파트", "at": [2700, 2200], "radius": 600, "count": 26, "kind": "apartment"},
     {"name": "서귀포 시내", "at": [7600, 1300], "radius": 1300, "count": 260},
     {"name": "중문", "at": [-6200, 400], "radius": 1300, "count": 160},
-    {"name": "주변 하우스", "at": [-450, 0], "radius": 700, "count": 55, "kind": "greenhouse", "rot": -20},
   ],
-  "scatter": {"trees": 4500, "radius": 3200, "shrubs": 2600},
+  "scatter": {"trees": 3500, "radius": 3200, "shrubs": 900},
+  "seed": 11,
 }
 spec["references"] = [
+  {"src": "context/naver-sat-near.png", "title": "네이버 위성 (지적 경계)", "view": "지적도 비교 (위)"},
+  {"src": "context/naver-sat-mid.png", "title": "네이버 위성 (주변 1km)", "view": "주변 1km (위)"},
+  {"src": "context/naver-map.png", "title": "네이버 지도"},
   {"src": "context/photo-hallasan-1.jpg", "title": "현장 사진 – 한라산 방향", "view": "한라산 조망"},
   {"src": "context/photo-hallasan-2.jpg", "title": "현장 사진 – 한라산·고근산", "view": "한라산 조망"},
   {"src": "context/photo-coast.jpg", "title": "강정 해안", "view": "남쪽 바다"},
