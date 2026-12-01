@@ -430,6 +430,10 @@ for _b in spec["buildings"]:
             if os.path.exists(os.path.join(_proj, "rooms", _v, f"{_r['code']}.jpg")):
                 _ph[_v] = {"src": f"rooms/{_v}/{_r['code']}.jpg", "thumb": f"rooms/{_v}/thumb/{_r['code']}.jpg"}
         if _ph: _r["photos"] = _ph
+        _lk = os.path.join(_proj, "rooms", "looks.json")
+        if os.path.exists(_lk):
+            _looks = json.load(open(_lk))
+            if _r["code"] in _looks: _r["looks"] = _looks[_r["code"]]
 spec["photoVersions"] = [{"id": "v1", "name": "1안"}, {"id": "v2", "name": "2안"}]
 out = os.path.join(_proj, "building.json")
 json.dump(spec, open(out, "w"), ensure_ascii=False, indent=1)

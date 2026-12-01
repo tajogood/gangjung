@@ -1,0 +1,625 @@
+{
+ "R01": {
+  "v1": {
+   "colors": {
+    "wood": "#9f714e",
+    "fabric": "#ece2d5",
+    "fabric2": "#aa9784",
+    "metal": "#231f15",
+    "shade": "#cfc1ad"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/R01_floor.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#d08751",
+    "fabric": "#ecd8d3",
+    "fabric2": "#3b393b",
+    "metal": "#a37d4f",
+    "shade": "#ece8cc"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R01_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R02": {
+  "v1": {
+   "colors": {
+    "wood": "#ecad75",
+    "metal": "#635246"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/R02_floor.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#d2965b",
+    "metal": "#b1642a"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R02_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R03": {
+  "v1": {
+   "colors": {
+    "wood": "#ecc497",
+    "fabric2": "#2c2c31",
+    "metal": "#3e3125",
+    "pot": "#8f765f",
+    "leaf": "#767f55",
+    "leaf2": "#3f4922",
+    "shade": "#ece4d9"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/R05_floor.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#e9c09c",
+    "fabric2": "#726358",
+    "metal": "#b79484",
+    "pot": "#ecd4c6",
+    "shade": "#e8ece0"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R03_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R04": {
+  "v1": {
+   "colors": {
+    "wood": "#ecc8a1",
+    "fabric": "#ece5d9",
+    "fabric2": "#33332d",
+    "metal": "#10110d",
+    "pot": "#856a55",
+    "leaf2": "#4d5d2c",
+    "shade": "#ecddc8"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/R05_floor.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#e7be96",
+    "fabric": "#eccaa9",
+    "fabric2": "#2f2d31",
+    "metal": "#c19f85",
+    "pot": "#a97b5a",
+    "shade": "#ecc9a4"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R04_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R05": {
+  "v1": {
+   "colors": {
+    "counter": "#eceae5",
+    "cabinet": "#c9bba9",
+    "dark": "#6a6963"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/R05_floor.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "counter": "#d7c8c4",
+    "cabinet": "#cdbaa8",
+    "dark": "#bebbbc"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R05_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R06": {
+  "v1": {
+   "colors": {
+    "wood": "#ecb982",
+    "fabric": "#ece5d7",
+    "fabric2": "#ece2d1",
+    "metal": "#171914",
+    "pot": "#b89f7f",
+    "leaf": "#c7cba6",
+    "leaf2": "#62783f",
+    "shade": "#ecdbc6"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/B동_1_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#ba9a81",
+    "fabric": "#dac8bf",
+    "fabric2": "#c5b3a8",
+    "metal": "#ad9b90",
+    "pot": "#dcc5af",
+    "shade": "#ecdccc"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R06_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R06_rug_re.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R07": {
+  "v1": {
+   "colors": {
+    "wood": "#d7b584",
+    "cabinet": "#b9b3a9",
+    "dark": "#25251f"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/B동_1_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#76573f",
+    "cabinet": "#b9ada3",
+    "dark": "#bab0a7"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R07_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R08": {
+  "v1": {
+   "colors": {
+    "fabric": "#ece4d7",
+    "metal": "#1d1b17",
+    "pot": "#bcab97",
+    "leaf": "#979c7b",
+    "leaf2": "#475427",
+    "shade": "#e8d9cb"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/B동_1_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R08_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#bb8a65",
+    "fabric": "#e2c6ab",
+    "metal": "#645342",
+    "pot": "#e9bc93",
+    "leaf": "#555c13",
+    "leaf2": "#616c17",
+    "shade": "#eccda9"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R08_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R08_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R09": {
+  "v1": {
+   "colors": {
+    "counter": "#ece6de",
+    "cabinet": "#d8cfbf",
+    "dark": "#4a4c45"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/B동_1_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "counter": "#ecded3",
+    "cabinet": "#ecdccf",
+    "dark": "#4b4640"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R09_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R10": {
+  "v1": {
+   "colors": {
+    "wood": "#ac8c6b",
+    "fabric2": "#2d2d2e",
+    "metal": "#181716",
+    "pot": "#938a7e",
+    "leaf": "#697c4c",
+    "leaf2": "#597340"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/R02_floor.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#c19b80",
+    "fabric2": "#413127",
+    "metal": "#271f1c",
+    "pot": "#ae9079",
+    "leaf": "#5b661a",
+    "leaf2": "#535a0e"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R10_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R11": {
+  "v1": {
+   "colors": {
+    "wood": "#cca67b",
+    "fabric": "#ece0ce",
+    "pot": "#9f7e61",
+    "leaf": "#979d6d",
+    "leaf2": "#697c34",
+    "shade": "#d2bb9f"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/C동_0_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R11_rug_re.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#dfb17e",
+    "fabric": "#363737",
+    "pot": "#c19c79",
+    "leaf": "#5b6d0a",
+    "leaf2": "#637509",
+    "shade": "#eccba5"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R11_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R12": {
+  "v1": {
+   "colors": {
+    "wood": "#92633a",
+    "metal": "#080802",
+    "pot": "#9d856e",
+    "leaf": "#88946f",
+    "leaf2": "#6c7e4a",
+    "shade": "#dfccb4"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/C동_0_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#ad8b6f",
+    "metal": "#291d13",
+    "pot": "#c19d85",
+    "leaf": "#50581f",
+    "leaf2": "#757b44",
+    "shade": "#ecd4c0"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R12_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R13": {
+  "v1": {
+   "colors": {
+    "counter": "#806852",
+    "cabinet": "#d1cac2"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/C동_0_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "counter": "#e1d5d1",
+    "cabinet": "#c0ac9e"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R13_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R14": {
+  "v1": {
+   "colors": {},
+   "floor": {
+    "src": "rooms/v1/tex/R02_floor.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#e8bd96"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R14_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R15": {
+  "v1": {
+   "colors": {
+    "wood": "#765235",
+    "fabric": "#eceaea",
+    "fabric2": "#1e222a",
+    "accent": "#c48e58",
+    "cabinet": "#eceae4",
+    "shade": "#ecdbc2"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/C동_1_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#9e7b5a",
+    "fabric": "#ece0d6",
+    "fabric2": "#2c2e34",
+    "accent": "#c09266",
+    "cabinet": "#ece3de",
+    "shade": "#ecdbcb"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R15_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R16": {
+  "v1": {
+   "colors": {
+    "fabric": "#ece2d7",
+    "shade": "#e2d5c1"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/C동_1_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#ecccb7",
+    "fabric": "#d7c0ae",
+    "shade": "#ecdcd1"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R16_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R17": {
+  "v1": {
+   "colors": {
+    "wood": "#916d48",
+    "cabinet": "#c1bdb3"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/C동_1_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#655140",
+    "cabinet": "#b5a9a0"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R17_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ },
+ "R18": {
+  "v1": {
+   "colors": {
+    "wood": "#9d7350",
+    "fabric": "#ded4c8",
+    "fabric2": "#a08e7a",
+    "metal": "#16130c",
+    "shade": "#cfbfa7"
+   },
+   "floor": {
+    "src": "rooms/v1/tex/R18_floor.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v1/tex/R06_rug.jpg",
+    "size": 0.6
+   }
+  },
+  "v2": {
+   "colors": {
+    "wood": "#c09b7d",
+    "fabric": "#e4d8cd",
+    "fabric2": "#312d28",
+    "metal": "#231c16",
+    "shade": "#ecdbc7"
+   },
+   "floor": {
+    "src": "rooms/v2/tex/R18_floor_re.jpg",
+    "size": 1.1
+   },
+   "rug": {
+    "src": "rooms/v2/tex/R11_rug.jpg",
+    "size": 0.6
+   }
+  }
+ }
+}

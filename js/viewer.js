@@ -11,7 +11,7 @@ import { buildBuilding } from './building.js';
 import { buildLandscape } from './landscape.js';
 import { FINISHES, createFinishManager } from './finishes.js';
 import { DESIGN_OPTIONS, THEMES, applyDesign } from './design.js';
-import { INTERIOR_STYLES, buildInterior, roomView, roomViewAlt } from './interior.js';
+import { INTERIOR_STYLES, buildInterior, roomView, roomViewAlt, applyFloorLooks } from './interior.js';
 import { sunPosition, sunDirection } from './sun.js';
 import { buildGarden } from './garden.js';
 import { createProjections } from './projection.js';
@@ -88,7 +88,7 @@ let garden = null, nightF = 0, proj = null;
 let spec, model = null, land = null, marker = null, finishes = null, interior = null;
 let bounds = new THREE.Box3(), center = new THREE.Vector3(), radius = 30;
 const loc = { lat: 37.5665, lng: 126.978, utcOffset: 9 };
-const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'modern', furniture: true, cut: 'none', pv: 'v1', proj: true };
+const S = { boundary: true, bColor: 'cyan', theme: 'plan', mode: 'sunset', design: {}, finish: {}, istyle: 'photo', furniture: true, cut: 'none', pv: 'v1', proj: false };
 
 const RENDER_MODES = [
   { id: 'standard', name: '기본 (빠름)', note: '가장 가볍고 빠른 화면입니다.' },
@@ -205,7 +205,8 @@ function rebuild() {
 }
 function buildInteriorNow() {
   interior?.dispose();
-  interior = buildInterior(model, S.istyle);
+  interior = buildInterior(model, S.istyle, S.pv, base);
+  applyFloorLooks(model, S.istyle, S.pv, base);
   interior.setVisible(S.furniture);
   const rs = $('#rooms');
   rs.innerHTML = '<option value="">방을 고르세요</option>' + interior.rooms.map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
@@ -613,7 +614,7 @@ function buildRoomCards() {
   cardBox().innerHTML = '';
   cards = interior.rooms.map((r, i) => {
     const el = document.createElement('button');
-    el.onclick = () => { if (S.proj !== false) enterRoom(i); else openRoom(i); };
+    el.onclick = (e) => { if (e.target.dataset.photo) openRoom(i); else enterRoom(i); };
     cardBox().appendChild(el);
     return { el, r, p: new THREE.Vector3() };
   });
@@ -623,16 +624,14 @@ function refreshCards() {
   const onWall = S.proj !== false;
   cards.forEach(({ el, r }) => {
     const ph = photoOf(r), nm = r.name.replace(r.building, '').trim() || r.name;
-    if (onWall) { el.className = 'rlabel'; el.innerHTML = `<span>${nm}</span><b>들어가기</b>`; return; }
-    el.className = 'rcard' + (ph ? '' : ' empty');
-    el.innerHTML = (ph ? `<img src="${new URL(ph.thumb, base).href}" alt="" loading="lazy">` : '<i>사진 준비 중</i>') + `<span>${nm}</span>`;
+    el.className = 'rlabel'; el.innerHTML = `<span>${nm}</span><b>들어가기</b>` + (ph ? `<i data-photo="1" title="실사 사진 보기">사진</i>` : '');
   });
   $('#fbProj').classList.toggle('on', onWall);
   const vs = versions();
   $('#fbVer').hidden = vs.length < 2;
   $('#fbVer').innerHTML = vs.map((v) => `<button data-v="${v.id}" class="${S.pv === v.id ? 'on' : ''}">${v.name}</button>`).join('');
 }
-function setPhotoVersion(v) { S.pv = v; saveHash(); proj?.setVersion(v); refreshCards(); if (!$('#roomBox').hidden && openIdx != null) openRoom(openIdx); }
+function setPhotoVersion(v) { S.pv = v; saveHash(); proj?.setVersion(v); if (INTERIOR_STYLES[S.istyle]?.photo) buildInteriorNow(); refreshCards(); if (!$('#roomBox').hidden && openIdx != null) openRoom(openIdx); }
 function updateRoomCards() {
   // 방 안에 들어가 있으면(카메라가 동 안) 라벨은 숨김
   const inside = focused && (focused.box ??= new THREE.Box3().setFromObject(focused.group)).containsPoint(camera.position);
@@ -770,7 +769,7 @@ async function init() {
     updateBoundary(clock.elapsedTime);
     render();
   });
-  window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE });
+  window.__S = S; window.__dbg = () => ({ model, land, camera, scene, THREE, renderer, interior, garden, proj });
   window.__api = { applyTheme, setMode: (m) => { S.mode = m; applyMode(); }, rooms: () => interior.rooms.map((r) => r.name),
     enterRoom: (i) => enterRoom(i),
     viewAlt: (i, kind) => { // 참고 이미지용: 방 i를 시점 kind로 (top은 그 층만 남기고 지붕·위층 숨김)

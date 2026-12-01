@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
 import { proceduralTexture } from './building.js';
 
 export const INTERIOR_STYLES = {
+  photo:      { name: '실사 사진 기반', photo: true, wood: '#d8c7ad', fabric: '#e4e1da', fabric2: '#3a3d40', metal: '#1e1f21', accent: '#c9a46a', rug: '#cfc8bb', counter: '#efede8', cabinet: '#f2f0eb' },
   modern:     { name: '모던 화이트',   wood: '#d8c7ad', fabric: '#e4e1da', fabric2: '#3a3d40', metal: '#1e1f21', accent: '#c9a46a', rug: '#cfc8bb', counter: '#efede8', cabinet: '#f2f0eb' },
   natural:    { name: '내추럴 우드',   wood: '#a87b4f', fabric: '#d7cab2', fabric2: '#7b8a63', metal: '#3a3530', accent: '#c28a4a', rug: '#cbb796', counter: '#e8e1d3', cabinet: '#b78b5d' },
   scandi:     { name: '북유럽',       wood: '#e2cda6', fabric: '#a3a9ad', fabric2: '#e8e4dc', metal: '#2a2a2a', accent: '#d29c62', rug: '#ece8e0', counter: '#f4f2ee', cabinet: '#f0ece4' },
@@ -278,7 +279,44 @@ function layout(type, M, W, D, H) {
   return g;
 }
 
-export function buildInterior(model, styleId) {
+const texCache = new Map();
+function loadTex(src, baseUrl) {
+  const url = new URL(src, baseUrl).href;
+  const t = (texCache.get(url) || (() => { const x = new THREE.TextureLoader().load(url); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; texCache.set(url, x); return x; })()).clone();
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;
+  return t;
+}
+function roomMats(M, st, look, baseUrl) {
+  const RM = { ...M };
+  const set = (k, hex) => { RM[k] = M[k].clone(); RM[k].color = new THREE.Color(hex); };
+  for (const [k, hex] of Object.entries(look.colors || {})) {
+    if (!M[k] || Array.isArray(M[k])) continue;
+    if (k === 'wood') { // 나뭇결 무늬는 두고 색만: 목표색 / 기본 나무색
+      RM.wood = M.wood.clone(); const a = new THREE.Color(hex), b = new THREE.Color(st.wood);
+      RM.wood.color = new THREE.Color(Math.min(1.6, a.r / Math.max(b.r, 0.05)), Math.min(1.6, a.g / Math.max(b.g, 0.05)), Math.min(1.6, a.b / Math.max(b.b, 0.05)));
+    } else set(k, hex);
+  }
+  if (look.rug) { RM.rug = M.rug.clone(); RM.rug.map = loadTex(look.rug.src, baseUrl); RM.rug.color = new THREE.Color('#ffffff'); }
+  return RM;
+}
+// 동·층별 바닥 마감을 사진에서 뽑은 바닥 질감으로 (style이 photo가 아니면 원래대로)
+export function applyFloorLooks(model, styleId, version, baseUrl = location.href) {
+  const photo = INTERIOR_STYLES[styleId]?.photo;
+  model.buildings.forEach((b) => {
+    b.floors.forEach((f, fi) => {
+      const look = photo && (b.spec.rooms || []).filter((r) => (r.floor ?? 0) === fi && r.type !== 'deck').map((r) => r.looks?.[version]?.floor).find(Boolean);
+      f.traverse((o) => {
+        if (o.name !== 'floorFinish') return;
+        o.userData.origMat ??= o.material;
+        if (!look) { o.material = o.userData.origMat; return; }
+        const t = loadTex(look.src, baseUrl); t.repeat.set(1 / look.size, 1 / look.size);
+        o.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 });
+      });
+    });
+  });
+}
+
+export function buildInterior(model, styleId, version = 'v1', baseUrl = location.href) {
   const st = INTERIOR_STYLES[styleId] || INTERIOR_STYLES.modern;
   const M = makeMats(st);
   const groups = [], lights = [], rooms = [];
@@ -290,7 +328,21 @@ export function buildInterior(model, styleId) {
       const ns = (r.facing || 'n') === 'n' || r.facing === 's';
       const W = ns ? x1 - x0 : y1 - y0, D = ns ? y1 - y0 : x1 - x0;
       const slab = fs.slab ?? 0.25, H = r.ceiling ?? fs.height - slab - 0.02;
-      const g = layout(r.type, M, W, D, H);
+      // 실사 사진에서 뽑은 재질(색·바닥·깔개)을 이 방 가구에만 적용
+      const look = st.photo ? (r.looks?.[version] || Object.values(r.looks || {})[0]) : null;
+      const RM = look ? roomMats(M, st, look, baseUrl) : M;
+      const g = layout(r.type, RM, W, D, H);
+      if (look?.rug) {
+        g.traverse((o) => { if (o.isMesh && o.material === RM.rug) {
+          const t = RM.rug.map; const p = o.geometry.parameters;
+          t.repeat.set(p.width / look.rug.size, p.depth / look.rug.size);
+        } });
+      }
+      if (look?.floor && r.type === 'deck') { // 데크 바닥은 방 크기만큼 깔기
+        const t = loadTex(look.floor.src, baseUrl); t.repeat.set(W / look.floor.size, D / look.floor.size);
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+        pl.rotation.x = -Math.PI / 2; pl.position.y = 0.002; pl.receiveShadow = true; g.add(pl);
+      }
       g.position.set((x0 + x1) / 2, slab + 0.008, -(y0 + y1) / 2);
       g.rotation.y = FACING[r.facing || 'n'];
       g.name = `interior:${r.name}`;
