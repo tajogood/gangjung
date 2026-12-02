@@ -382,6 +382,12 @@ function applyTheme(id) {
 
 function buildUI() {
   $('#title').textContent = spec.name || pid;
+  // 원안 / 변경안 전환
+  if (spec.variants?.length > 1) {
+    const vb = document.createElement('div'); vb.id = 'variants';
+    vb.innerHTML = spec.variants.map((v) => `<a href="viewer.html?p=${v.id}" class="${v.id === pid ? 'on' : ''}">${v.name}</a>`).join('');
+    $('#map').before(vb);
+  }
   $('#addr').textContent = spec.location?.address || '';
   if (spec.location?.address) $('#map').href = `https://map.naver.com/p/search/${encodeURIComponent(spec.location.address)}`;
   else $('#map').hidden = true;
@@ -687,7 +693,7 @@ function startWalk() {
   const rooms = interior.rooms.filter((r) => r.building === b.name);
   // 지금 방 안에 있으면 그 자리, 아니면 그 동 1층 첫 방(데크 제외) 가운데
   const here = rooms.find((r) => { const bb = new THREE.Box3().setFromObject(r.group).expandByScalar(0.6); return bb.containsPoint(camera.position); });
-  const r0 = here || rooms.find((r) => r.floor === 0 && r.type !== 'deck') || rooms[0];
+  const r0 = here || rooms.filter((r) => r.floor === 0 && r.type !== 'deck').sort((a, b) => b.W * b.D - a.W * a.D)[0] || rooms[0];
   if (r0) {
     start = r0.group.getWorldPosition(new THREE.Vector3());
     const { eye, tgt } = roomView(r0); const d = tgt.clone().sub(eye); facing = Math.atan2(-d.x, -d.z);

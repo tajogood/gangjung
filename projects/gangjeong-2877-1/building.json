@@ -8117,6 +8117,16 @@
    "name": "2안"
   }
  ],
+ "variants": [
+  {
+   "id": "gangjeong-2877-1",
+   "name": "원안 (3개 동)"
+  },
+  {
+   "id": "gangjeong-2877-1-alt",
+   "name": "변경안 (2개 동)"
+  }
+ ],
  "exterior": {
   "lawn": "projects/gangjeong-2877-1/tex/ext_lawn.jpg",
   "stucco": "projects/gangjeong-2877-1/tex/ext_stucco.jpg",

@@ -1,3 +1,14 @@
 [
-  { "id": "gangjeong-2877-1", "name": "강정동 2877-1 근생 및 단독주택", "subtitle": "제주 서귀포 · A·B·C동 · 철근콘크리트조", "thumb": "thumb.jpg" }
+ {
+  "id": "gangjeong-2877-1",
+  "name": "강정동 2877-1 근생 및 단독주택",
+  "subtitle": "제주 서귀포 · A·B·C동 · 철근콘크리트조",
+  "thumb": "thumb.jpg"
+ },
+ {
+  "id": "gangjeong-2877-1-alt",
+  "name": "강정동 2877-1 변경안 (2개 동)",
+  "subtitle": "제주 서귀포 · A동 식당·카페 · B동 스튜디오 + 게스트하우스·집",
+  "thumb": "../gangjeong-2877-1/thumb.jpg"
+ }
 ]

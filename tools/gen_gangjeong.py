@@ -436,6 +436,7 @@ for _b in spec["buildings"]:
             if _r["code"] in _looks: _r["looks"] = _looks[_r["code"]]
 spec["photoVersions"] = [{"id": "v1", "name": "1안"}, {"id": "v2", "name": "2안"}]
 out = os.path.join(_proj, "building.json")
+spec["variants"] = [{"id": "gangjeong-2877-1", "name": "원안 (3개 동)"}, {"id": "gangjeong-2877-1-alt", "name": "변경안 (2개 동)"}]
 _ext = os.path.join(_proj, "tex", "exterior.json")
 if os.path.exists(_ext): spec["exterior"] = json.load(open(_ext))
 json.dump(spec, open(out, "w"), ensure_ascii=False, indent=1)
